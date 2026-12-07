@@ -1,0 +1,25 @@
+{
+  "name": "ሽሬ ቢንጎ - Shire Bingo Pro",
+  "short_name": "ሽሬ ቢንጎ",
+  "description": "Multilingual Bingo Mini App & Mobile App with 8 languages, voice caller, Auto-Bingo, and fair play rules.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "https://em-content.zobj.net/source/apple/391/game-die_1f3b2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://em-content.zobj.net/source/apple/391/game-die_1f3b2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
