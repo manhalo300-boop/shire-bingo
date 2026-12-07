@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ሽሬ ቢንጎ - Shire Bingo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Noto Sans Ethiopic & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=Noto+Sans+Ethiopic:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+            color: #f8fafc;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* የቢንጎ ካርቴላ ሳጥኖች ውበት */
+        .bingo-cell {
+            aspect-ratio: 1 / 1;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.1), 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .bingo-cell:active {
+            transform: scale(0.92);
+        }
+
+        /* የተመረጠ (ምልክት የተደረገበት) ሳጥን */
+        .bingo-cell.marked {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+            border-color: #fef3c7;
+            transform: scale(0.96);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.6);
+        }
+
+        /* ያሸነፈ መስመር */
+        .bingo-cell.winner {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            animation: pulse-win 0.8s infinite alternate;
+            border-color: #a7f3d0 !important;
+        }
+
+        @keyframes pulse-win {
+            from { transform: scale(0.95); box-shadow: 0 0 10px #10b981; }
+            to { transform: scale(1.04); box-shadow: 0 0 25px #34d399; }
+        }
+
+        /* የኳስ መጥሪያ አኒሜሽን */
+        @keyframes pop-in {
+            0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+            80% { transform: scale(1.1) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .ball-pop {
+            animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* የቢንጎ ቁልፍ ብልጭታ */
+        .bingo-btn-glow {
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-5 max-w-md mx-auto">
+
+    <!-- 1. የላይኛው ክፍል (Header & Balance) -->
+    <header class="flex items-center justify-between bg-slate-800/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 shadow-lg">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-black text-xl text-slate-900 shadow-md">
+                B
+            </div>
+            <div>
+                <h1 class="font-bold text-base leading-tight text-amber-400">ሽሬ ቢንጎ</h1>
+                <p id="player-name" class="text-xs text-slate-400">ተጫዋች</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-2">
+            <div class="bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-xl text-right">
+                <span class="text-[10px] text-slate-400 block">ቀሪ ሂሳብ</span>
+                <span id="balance-display" class="font-bold text-sm text-emerald-400">100.00 ብር</span>
+            </div>
+            <button id="sound-toggle" class="p-2.5 bg-slate-700/70 hover:bg-slate-600 rounded-xl text-amber-400 transition" title="ድምፅ">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- 2. የቁጥር መጥሪያ ሰሌዳ (Caller Display) -->
+    <section class="my-3 bg-slate-800/60 border border-slate-700/70 rounded-2xl p-3.5 shadow-xl relative overflow-hidden">
+        <div class="flex items-center justify-between gap-3">
+            <!-- አሁን የተጠራው ትልቁ ኳስ -->
+            <div class="flex items-center gap-3">
+                <div id="current-ball" class="w-16 h-16 rounded-full bg-gradient-to-br from-rose-500 via-red-600 to-rose-800 border-4 border-amber-300 flex flex-col items-center justify-center shadow-lg">
+                    <span id="ball-letter" class="text-xs font-extrabold text-amber-200 leading-none">--</span>
+                    <span id="ball-number" class="text-2xl font-black text-white leading-tight">?</span>
+                </div>
+                <div>
+                    <span id="game-status-text" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        ዝግጁ ነው
+                    </span>
+                    <p id="called-count-text" class="text-xs text-slate-400 mt-1.5">የተጠሩ ቁጥሮች: <span class="text-white font-bold">0/75</span></p>
+                </div>
+            </div>
+
+            <!-- የጨዋታ መቆጣጠሪያ ቁልፍ -->
+            <button id="start-pause-btn" class="px-4 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-lg active:scale-95 transition">
+                ▶ ጀምር
+            </button>
+        </div>
+
+        <!-- የቅርብ ጊዜ የተጠሩ 5 ቁጥሮች -->
+        <div class="mt-3 pt-2.5 border-t border-slate-700/60 flex items-center justify-between">
+            <span class="text-[11px] text-slate-400">የቅርብ ጊዜ:</span>
+            <div id="recent-balls" class="flex gap-1.5 overflow-x-auto">
+                <span class="text-xs text-slate-500 italic">ገና አልተጀመረም...</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. የቢንጎ ካርቴላ (5x5 Bingo Card) -->
+    <main class="bg-slate-800/90 border-2 border-slate-700 rounded-3xl p-3 shadow-2xl">
+        <!-- B I N G O ራስጌ -->
+        <div class="grid grid-cols-5 gap-2 mb-2 text-center">
+            <div class="py-1.5 rounded-xl bg-rose-600 font-black text-lg text-white shadow">B</div>
+            <div class="py-1.5 rounded-xl bg-amber-500 font-black text-lg text-slate-900 shadow">I</div>
+            <div class="py-1.5 rounded-xl bg-emerald-500 font-black text-lg text-slate-900 shadow">N</div>
+            <div class="py-1.5 rounded-xl bg-sky-500 font-black text-lg text-slate-900 shadow">G</div>
+            <div class="py-1.5 rounded-xl bg-purple-600 font-black text-lg text-white shadow">O</div>
+        </div>
+
+        <!-- 25ቱ ሳጥኖች -->
+        <div id="bingo-grid" class="grid grid-cols-5 gap-2">
+            <!-- በ JavaScript ይሞላል -->
+        </div>
+    </main>
+
+    <!-- 4. የታችኛው ቁልፎች (BINGO & New Card) -->
+    <footer class="mt-3 grid grid-cols-3 gap-2.5">
+        <button id="new-card-btn" class="col-span-1 py-3.5 px-2 rounded-2xl bg-slate-700 hover:bg-slate-600 border border-slate-600 font-bold text-xs sm:text-sm text-slate-200 active:scale-95 transition shadow-md">
+            🔄 አዲስ ካርቴላ
+        </button>
+        
+        <button id="claim-bingo-btn" class="col-span-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-500 to-orange-500 text-slate-950 font-black text-lg tracking-wider bingo-btn-glow active:scale-95 transition shadow-xl">
+            🏆 BINGO! (አሸነፍኩ)
+        </button>
+    </footer>
+
+    <!-- ብጁ የመልእክት ሳጥን (Custom Modal - ያለ alert) -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-800 border-2 border-amber-400/50 rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl transform transition-all">
+            <div id="modal-icon" class="text-5xl mb-3">🎉</div>
+            <h2 id="modal-title" class="text-xl font-black text-amber-400 mb-2">እንኳን ደስ አለዎት!</h2>
+            <p id="modal-message" class="text-sm text-slate-300 mb-5 leading-relaxed">መልእክት</p>
+            <button id="modal-close-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-base shadow-lg active:scale-95 transition">
+                እሺ (ቀጥል)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. የቴሌግራም WebApp ዝግጅት ---
+        const tg = window.Telegram ? window.Telegram.WebApp : null;
+        if (tg) {
+            tg.ready();
+            tg.expand(); // ሙሉ ስክሪን እንዲሆን ያደርጋል
+            const user = tg.initDataUnsafe?.user;
+            if (user && user.first_name) {
+                document.getElementById('player-name').textContent = user.first_name;
+            }
+        }
+
+        // --- 2. የጨዋታው መረጃዎች (State) ---
+        let balance = 100.00;
+        const betAmount = 10.00; // የአንድ ጨዋታ መመደቢያ
+        const winPrize = 50.00;  // ሲያሸንፉ የሚያገኙት ሽልማት
+
+        let cardNumbers = [];      // 5x5 የካርቴላ ቁጥሮች
+        let markedCells = [];      // ምልክት የተደረገባቸው ሳጥኖች (true/false)
+        let calledNumbers = [];    // እስካሁን የተጠሩ ቁጥሮች
+        let availablePool = [];    // ገና ያልተጠሩ ቁጥሮች (1-75)
+        let gameInterval = null;   // የሰዓት መቆጣጠሪያ
+        let isPlaying = false;
+        let soundEnabled = true;
+
+        // DOM Elements
+        const gridEl = document.getElementById('bingo-grid');
+        const currentBallEl = document.getElementById('current-ball');
+        const ballLetterEl = document.getElementById('ball-letter');
+        const ballNumberEl = document.getElementById('ball-number');
+        const recentBallsEl = document.getElementById('recent-balls');
+        const statusTextEl = document.getElementById('game-status-text');
+        const calledCountEl = document.getElementById('called-count-text');
+        const startPauseBtn = document.getElementById('start-pause-btn');
+        const balanceDisplayEl = document.getElementById('balance-display');
+
+        // --- 3. የድምፅ መፍጠሪያ (Tone.js) ---
+        function playSound(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'tap') {
+                    synth.triggerAttackRelease("C5", "16n");
+                } else if (type === 'call') {
+                    synth.triggerAttackRelease("G4", "32n");
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.15);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.3);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.45);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease("A2", "8n");
+                }
+            } catch (e) {
+                console.log("Audio error:", e);
+            }
+        }
+
+        // --- 4. ብጁ የመልእክት ሳጥን (Modal) ---
+        function showModal(icon, title, message) {
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        document.getElementById('modal-close-btn').addEventListener('click', () => {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        // --- 5. የቢንጎ ፊደል መለያ (B-I-N-G-O) ---
+        function getBingoLetter(num) {
+            if (num <= 15) return 'B';
+            if (num <= 30) return 'I';
+            if (num <= 45) return 'N';
+            if (num <= 60) return 'G';
+            return 'O';
+        }
+
+        // --- 6. አዲስ ካርቴላ መፍጠር (Generate 5x5 Card) ---
+        function generateCard() {
+            stopGame();
+            calledNumbers = [];
+            availablePool = Array.from({ length: 75 }, (_, i) => i + 1);
+            
+            // የእያንዳንዱን ረድፍ ቁጥሮች በዘፈቀደ መምረጥ
+            const cols = [
+                getRandomNumbers(1, 15, 5),   // B
+                getRandomNumbers(16, 30, 5),  // I
+                getRandomNumbers(31, 45, 5),  // N
+                getRandomNumbers(46, 60, 5),  // G
+                getRandomNumbers(61, 75, 5)   // O
+            ];
+
+            cardNumbers = [];
+            markedCells = [];
+
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const index = row * 5 + col;
+                    if (index === 12) {
+                        // መሃከለኛው ሳጥን ነፃ (FREE) ነው
+                        cardNumbers.push('FREE');
+                        markedCells.push(true);
+                    } else {
+                        cardNumbers.push(cols[col][row]);
+                        markedCells.push(false);
+                    }
+                }
+            }
+
+            renderCard();
+            resetCallerUI();
+        }
+
+        function getRandomNumbers(min, max, count) {
+            const nums = [];
+            while (nums.length < count) {
+                const r = Math.floor(Math.random() * (max - min + 1)) + min;
+                if (!nums.includes(r)) nums.push(r);
+            }
+            return nums;
+        }
+
+        // --- 7. ካርቴላውን ስክሪን ላይ መሳል ---
+        function renderCard() {
+            gridEl.innerHTML = '';
+            cardNumbers.forEach((val, idx) => {
+                const cell = document.createElement('button');
+                cell.className = `bingo-cell rounded-2xl font-extrabold text-lg sm:text-xl flex items-center justify-center border-2 ${
+                    markedCells[idx] 
+                        ? 'marked' 
+                        : 'bg-slate-700/90 border-slate-600 text-white hover:bg-slate-600'
+                }`;
+                
+                if (val === 'FREE') {
+                    cell.innerHTML = '<span class="text-xs font-black tracking-tighter">★<br>FREE</span>';
+                } else {
+                    cell.textContent = val;
+                }
+
+                cell.addEventListener('click', () => toggleCell(idx, cell));
+                gridEl.appendChild(cell);
+            });
+        }
+
+        // ሳጥን ሲነካ ምልክት ማድረግ
+        function toggleCell(idx, cellEl) {
+            if (idx === 12) return; // FREE ሳጥን አይቀየርም
+            const num = cardNumbers[idx];
+
+            // ቁጥሩ መጠራቱን ማረጋገጥ
+            if (!calledNumbers.includes(num)) {
+                playSound('error');
+                showModal('⚠️', 'ቁጥሩ ገና አልተጠራም!', `ቁጥር ${getBingoLetter(num)}-${num} ገና ስላልተጠራ ምልክት ማድረግ አይችሉም።`);
+                return;
+            }
+
+            markedCells[idx] = !markedCells[idx];
+            if (markedCells[idx]) {
+                cellEl.classList.add('marked');
+                cellEl.classList.remove('bg-slate-700/90', 'border-slate-600');
+                playSound('tap');
+            } else {
+                cellEl.classList.remove('marked');
+                cellEl.classList.add('bg-slate-700/90', 'border-slate-600');
+            }
+        }
+
+        // --- 8. ቁጥር መጥሪያ (Auto Caller) ---
+        function callNextNumber() {
+            if (availablePool.length === 0) {
+                stopGame();
+                showModal('🏁', 'ጨዋታው አልቋል', 'ሁሉም 75 ቁጥሮች ተጠርተው አልቀዋል። አዲስ ካርቴላ ይውሰዱ!');
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * availablePool.length);
+            const calledNum = availablePool.splice(randomIndex, 1)[0];
+            calledNumbers.push(calledNum);
+
+            const letter = getBingoLetter(calledNum);
+            
+            // አኒሜሽን ማደስ
+            currentBallEl.classList.remove('ball-pop');
+            void currentBallEl.offsetWidth; // Reflow
+            currentBallEl.classList.add('ball-pop');
+
+            ballLetterEl.textContent = letter;
+            ballNumberEl.textContent = calledNum;
+            calledCountEl.innerHTML = `የተጠሩ ቁጥሮች: <span class="text-white font-bold">${calledNumbers.length}/75</span>`;
+
+            playSound('call');
+            updateRecentBalls();
+        }
+
+        function updateRecentBalls() {
+            const recent = calledNumbers.slice(-5).reverse();
+            recentBallsEl.innerHTML = recent.map((num, i) => `
+                <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${
+                    i === 0 ? 'bg-amber-500 text-slate-950' : 'bg-slate-700 text-slate-300'
+                }">
+                    ${getBingoLetter(num)}-${num}
+                </span>
+            `).join('');
+        }
+
+        function resetCallerUI() {
+            ballLetterEl.textContent = '--';
+            ballNumberEl.textContent = '?';
+            calledCountEl.innerHTML = `የተጠሩ ቁጥሮች: <span class="text-white font-bold">0/75</span>`;
+            recentBallsEl.innerHTML = `<span class="text-xs text-slate-500 italic">ለመጀመር "ጀምር" የሚለውን ይጫኑ</span>`;
+            statusTextEl.textContent = 'ዝግጁ ነው';
+            statusTextEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        }
+
+        // --- 9. ጨዋታውን ማስጀመር እና ማቆም ---
+        function startGame() {
+            if (calledNumbers.length === 0) {
+                if (balance < betAmount) {
+                    showModal('💸', 'ቀሪ ሂሳብ አይበቃም', 'ጨዋታውን ለመጀመር ቢያንስ 10.00 ብር ያስፈልግዎታል።');
+                    return;
+                }
+                balance -= betAmount;
+                updateBalanceUI();
+            }
+
+            isPlaying = true;
+            startPauseBtn.textContent = '⏸ አቁም';
+            startPauseBtn.className = 'px-4 py-3 rounded-xl font-bold text-sm bg-amber-600 hover:bg-amber-500 text-white shadow-lg active:scale-95 transition';
+            statusTextEl.textContent = 'እየተጫወቱ ነው...';
+            statusTextEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+
+            if (calledNumbers.length === 0) {
+                callNextNumber();
+            }
+            gameInterval = setInterval(callNextNumber, 2800); // በየ 2.8 ሰከንዱ አዲስ ቁጥር ይጠራል
+        }
+
+        function stopGame() {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            gameInterval = null;
+            startPauseBtn.textContent = '▶ ጀምር';
+            startPauseBtn.className = 'px-4 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-lg active:scale-95 transition';
+            if (calledNumbers.length > 0) {
+                statusTextEl.textContent = 'ቆሟል';
+            }
+        }
+
+        function updateBalanceUI() {
+            balanceDisplayEl.textContent = `${balance.toFixed(2)} ብር`;
+        }
+
+        // --- 10. BINGO ማሸነፉን ማረጋገጫ (Win Check) ---
+        function checkBingoWin() {
+            const winPatterns = [
+                // አግድም (Rows)
+                [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
+                // ቁልቁል (Columns)
+                [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22], [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
+                // ሰያፍ (Diagonals)
+                [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]
+            ];
+
+            for (const pattern of winPatterns) {
+                const isComplete = pattern.every(idx => markedCells[idx]);
+                if (isComplete) {
+                    return pattern;
+                }
+            }
+            return null;
+        }
+
+        // --- 11. የቁልፎች ትዕዛዝ (Event Listeners) ---
+        startPauseBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                stopGame();
+            } else {
+                startGame();
+            }
+        });
+
+        document.getElementById('new-card-btn').addEventListener('click', () => {
+            playSound('tap');
+            generateCard();
+        });
+
+        document.getElementById('sound-toggle').addEventListener('click', (e) => {
+            soundEnabled = !soundEnabled;
+            e.target.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        document.getElementById('claim-bingo-btn').addEventListener('click', () => {
+            const winningLine = checkBingoWin();
+            
+            if (winningLine) {
+                stopGame();
+                playSound('win');
+                
+                // ያሸነፉትን ሳጥኖች በአረንጓዴ ማድመቅ
+                const cells = gridEl.querySelectorAll('.bingo-cell');
+                winningLine.forEach(idx => cells[idx].classList.add('winner'));
+
+                balance += winPrize;
+                updateBalanceUI();
+
+                showModal(
+                    '🏆', 
+                    'BINGO! አሸንፈዋል!', 
+                    `እንኳን ደስ አለዎት! መስመሩን በትክክል ስለሞሉ ${winPrize.toFixed(2)} ብር አሸንፈዋል! አዲስ ጨዋታ ለመጀመር "አዲስ ካርቴላ" ይጫኑ።`
+                );
+            } else {
+                playSound('error');
+                showModal(
+                    '❌', 
+                    'ገና BINGO አልሞሉም!', 
+                    'አንድ ሙሉ መስመር (ወደ ጎን፣ ወደ ታች ወይም ሰያፍ) 5 ሳጥኖችን በትክክል መሙላት አለብዎት።'
+                );
+            }
+        });
+
+        // ገጹ ሲከፈት የመጀመሪያውን ካርቴላ ማዘጋጀት
+        window.onload = () => {
+            generateCard();
+        };
+    </script>
+</body>
+</html>
