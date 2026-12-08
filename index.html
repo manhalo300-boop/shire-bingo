@@ -49,6 +49,13 @@
       transform: scale(0.95);
       box-shadow: 0 0 10px var(--marker-shadow);
     }
+    .bingo-cell.closing-hit {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      color: #ffffff !important;
+      border: 2px solid #fde047 !important;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.95) !important;
+      transform: scale(1.06) !important;
+    }
     .jailed-red-ring {
       border: 3px solid #ef4444 !important;
       border-radius: 9999px !important;
@@ -81,16 +88,6 @@
     </div>
   </div>
 
-  <!-- JAIL / UNREGISTERED OVERLAY -->
-  <div id="jail-overlay" class="hidden fixed inset-0 z-50 bg-rose-950/95 backdrop-blur-md flex items-center justify-center p-5">
-    <div class="bg-slate-950 border-2 border-rose-500 rounded-3xl p-6 max-w-sm w-full text-center space-y-3 pop-in">
-      <div class="text-5xl">🔒</div>
-      <h2 class="text-lg font-black text-rose-400">የታሰረ / ያልተመዘገበ ካርቴላ!</h2>
-      <p class="text-xs text-slate-300">የታሰረም ሆነ ያልተመዘገበ ካርቴላ ፈጽሞ አይበላምና አያሸንፍም።</p>
-      <div class="text-2xl font-black text-amber-300" id="jail-timer">10s</div>
-    </div>
-  </div>
-
   <!-- GAME RULES MODAL (PHOTO REMOVED) -->
   <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card rounded-3xl p-4 max-w-sm w-full space-y-3 my-auto pop-in">
@@ -100,9 +97,9 @@
       </div>
       <p class="text-[11px] text-slate-300 leading-relaxed space-y-1.5">
         • 1 ካርቴላ 10 ብር ነው፤ 2 ካርቴላ 20 ብር ነው።<br/>
-        • ካርቴላ ሲመረጥ ይመዘገባል፤ የማስጀመሪያ ቆጠራ ተሰጥቶ በራሱ ገምቶ ያጫውታል።<br/>
-        • የሰው ብዛት ሲበዛ ቆይታ/ፍጥነት ይጨምራል፣ ሲያንስ ይቀንሳል።<br/>
-        • ለሁሉም መስመሮች አውቶማቲክ ቢንጎ ይሰራል፤ ቢንጎ ሲዘጋ የአሸናፊውን ካርቴላ ለ30 ሰከንድ ለተጫዋቾች ያሳያል።<br/>
+        • <strong>የቦነስ ሕግ:</strong> 3 ካርቴላ ሲመዘገብ 1 ቦነስ፣ 6 ካርቴላ = 2 ቦነስ፣ 9 ካርቴላ = 3 ቦነስ (በየ3ቱ ይጨምራል)።<br/>
+        • ጨዋታው ራሱን ችሎ በአውቶማቲክ ቆጠራ ይጀምራልና ያጫውታል፤ የሰው ብዛት ሲበዛ ቆይታ/ፍጥነት ይጨምራል፣ ሲያንስ ይቀንሳል።<br/>
+        • ቢንጎ ሲዘጋ የዘጋበት የመጨረሻ ቁጥር ተለይቶ ለ30 ሰከንድ ይታያል፤ ከዚያ የካርቴላ ቁጥሮች በራሳቸው ይጠፋሉ።<br/>
         • <strong>የታሰረም ሆነ ያልተመዘገበ ካርቴላ ፈጽሞ አይበላም።</strong>
       </p>
       <button onclick="closeRulesModal()" class="w-full bg-gradient-to-r from-emerald-400 to-emerald-600 text-slate-950 font-black py-2.5 rounded-2xl text-xs">ዝጋ</button>
@@ -232,7 +229,7 @@
       <div class="space-y-2">
         <button onclick="pickGateRoom('1line', 10, 75)" id="gate-1line" class="gate-option w-full text-left p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15">
           <div class="flex justify-between"><span class="text-xs font-black">1️⃣ ባለ 1 መስመር</span><span class="text-xs font-black text-amber-300">10 ብር</span></div>
-          <div class="text-[10px] text-slate-300">አውቶማቲክ ቢንጎ • 1 ካርቴላ 10 ብር / 2 ካርቴላ 20 ብር</div>
+          <div class="text-[10px] text-slate-300">አውቶማቲክ ቢንጎ • 3 ካርቴላ = 1 ቦነስ • 6 ካርቴላ = 2 ቦነስ</div>
         </button>
         <button onclick="pickGateRoom('2line', 10, 75)" id="gate-2line" class="gate-option w-full text-left p-2.5 rounded-2xl border border-slate-700 bg-slate-950/70">
           <div class="flex justify-between"><span class="text-xs font-black">2️⃣ ባለ 2 መስመር</span><span class="text-xs font-black text-amber-300">10 ብር</span></div>
@@ -248,7 +245,7 @@
         </button>
         <button onclick="pickGateRoom('custom', 10, 75)" id="gate-custom" class="gate-option w-full text-left p-2.5 rounded-2xl border border-purple-500/40 bg-purple-950/25">
           <div class="flex justify-between"><span class="text-xs font-black text-purple-300">👑 የትዕዛዝ ጨዋታ</span><span class="text-xs font-black text-amber-300">10 ብር</span></div>
-          <div class="text-[10px] text-slate-300">በእርስዎ ትዕዛዝ የሚመራ • አውቶማቲክ ቢንጎ</div>
+          <div class="text-[10px] text-slate-300">በራሱ የሚመራ አውቶማቲክ ጨዋታ</div>
         </button>
       </div>
 
@@ -283,7 +280,7 @@
 
       <div class="flex items-center gap-1 shrink-0">
         <select id="voice-lang-select" onchange="syncVoiceLang(this.value)" class="bg-slate-900 border border-amber-500/50 text-[10px] font-black text-amber-300 rounded-lg px-1.5 py-1 outline-none">
-          <option value="am">🔊 አማርኛ</option>
+          <option value="am" selected>🔊 አማርኛ</option>
           <option value="om">🔊 አፋን ኦሮሞ</option>
           <option value="ti">🔊 ትግርኛ</option>
           <option value="so">🔊 ሶማሊኛ</option>
@@ -328,12 +325,12 @@
       <!-- Auto Start / Selection Countdown Banner -->
       <div id="hold-start-banner" class="glass-card border border-amber-400/40 rounded-2xl px-3 py-2 flex items-center justify-between text-[11px]">
         <div>
-          <span id="hold-phase-label" class="font-black text-amber-300">⏱️ የማስጀመሪያ ቆጠራ</span>
-          <span id="hold-phase-sub" class="text-slate-300 ml-1">• ካርቴላ መርጠው ሲጨርሱ በራሱ ይጀምራል</span>
+          <span id="hold-phase-label" class="font-black text-amber-300">⏱️ አውቶማቲክ ቆጠራ</span>
+          <span id="hold-phase-sub" class="text-slate-300 ml-1">• በራሱ ጀምሮ ያጫውታል</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <span id="hold-countdown-display" class="font-mono font-black text-emerald-400 text-xs">30s</span>
-          <button onclick="startSelectionAndAutoStart()" class="bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded-lg text-[10px]">አስጀምር</button>
+          <span id="hold-countdown-display" class="font-mono font-black text-emerald-400 text-xs">15s</span>
+          <button onclick="startSelectionAndAutoStart()" class="bg-emerald-500 text-slate-950 font-black px-2 py-0.5 rounded-lg text-[10px]">አውቶ</button>
         </div>
       </div>
 
@@ -346,7 +343,7 @@
           </div>
           <div class="text-right">
             <div class="text-[10px] text-emerald-400 font-bold">ትክክለኛ ደራሽ: <span id="real-derash-display" class="text-sm font-black">10.00 ብር</span></div>
-            <div id="cut-status-badge" class="text-[10px] text-slate-300 font-bold">1 ካርቴላ = 10.00 ብር • <span id="auto-pace-info" class="text-amber-300">ፍጥነት: መደበኛ</span></div>
+            <div id="cut-status-badge" class="text-[10px] text-slate-300 font-bold">1 ካርቴላ = 10.00 ብር • <span id="bonus-cards-badge" class="text-emerald-300">ቦነስ: 0</span></div>
           </div>
         </div>
 
@@ -369,16 +366,16 @@
               <span id="ball-number" class="text-xl font-black text-white leading-tight">--</span>
             </div>
             <div>
-              <div id="spoken-phrase-display" class="text-xs font-bold text-emerald-300">ጥሪ ይጠበቃል...</div>
+              <div id="spoken-phrase-display" class="text-xs font-bold text-emerald-300">አማርኛ ድምፅ ዝግጁ ነው...</div>
               <div class="text-[11px] text-slate-300 mt-0.5">
-                ጥሪ: <span id="call-count" class="font-black text-white">0</span>/75 • ካርቴላ: <span id="active-player-cards-count" class="font-black text-amber-300">1</span>
+                ጥሪ: <span id="call-count" class="font-black text-white">0</span>/75 • ካርቴላ: <span id="active-player-cards-count" class="font-black text-amber-300">1</span> • ቦነስ: <span id="home-bonus-count" class="font-black text-emerald-300">0</span>
               </div>
-              <div class="text-[10px] text-slate-400">🤖 የታሰረም ሆነ ያልተመዘገበ ካርቴላ አይበላም</div>
+              <div id="closing-last-number-banner" class="text-[10px] text-amber-300 font-bold">🤖 አውቶማቲክ ጨዋታ • የታሰረ/ያልተመዘገበ አይበላም</div>
             </div>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <button id="btn-start-game" onclick="toggleGame()" class="bg-gradient-to-r from-emerald-400 to-emerald-600 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl">▶ ጀምር</button>
+            <button id="btn-start-game" onclick="toggleGame()" class="bg-gradient-to-r from-emerald-400 to-emerald-600 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl">🤖 አውቶ</button>
             <button onclick="resetRound()" class="bg-slate-800 text-slate-200 font-bold text-[11px] px-3 py-1.5 rounded-xl">🔄 አዲስ ዙር</button>
           </div>
         </div>
@@ -425,10 +422,10 @@
         <div class="flex justify-between items-center">
           <div>
             <h2 class="text-sm font-black text-amber-300">🎟️ ካርቴላ ምርጫና ምዝገባ (1 - 5,000)</h2>
-            <p class="text-[10px] text-slate-400">የተመዘገበ ካርቴላ ብቻ ይጫወታልና ይበላል • ያልተመዘገበ አይበላም</p>
+            <p class="text-[10px] text-slate-400">3 ካርቴላ = 1 ቦነስ • 6 ካርቴላ = 2 ቦነስ • ያልተመዘገበ አይበላም</p>
           </div>
           <div class="text-right">
-            <div class="text-xs font-black text-white">ተመዝግበዋል: <span id="picker-selected-count" class="text-amber-300">1</span></div>
+            <div class="text-xs font-black text-white">ተመዝግበዋል: <span id="picker-selected-count" class="text-amber-300">1</span> (<span id="picker-bonus-count" class="text-emerald-300">+0 ቦነስ</span>)</div>
             <div class="text-[10px] font-bold text-emerald-400">ዋጋ: <span id="picker-cost-birr">10.00</span> ብር</div>
           </div>
         </div>
@@ -447,12 +444,12 @@
         <div id="cartela-5000-grid" class="grid grid-cols-5 gap-1.5"></div>
 
         <button onclick="switchTab('home')" class="w-full bg-gradient-to-r from-emerald-400 to-emerald-600 text-slate-950 font-black py-2.5 rounded-xl text-xs">
-          ✅ ተመዝግቦ ወደ ጨዋታ ግባ
+          ✅ ተመዝግቦ ወደ አውቶማቲክ ጨዋታ ግባ
         </button>
       </div>
     </section>
 
-    <!-- TAB 3: WALLET, DEPOSIT & WITHDRAW WITH VERIFICATION -->
+    <!-- TAB 3: ACTIVE WALLET, DEPOSIT & WITHDRAW (TELEBIRR & CBE) -->
     <section id="tab-wallet" class="hidden space-y-3">
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex justify-between items-center">
@@ -462,12 +459,13 @@
           </div>
           <div class="text-right">
             <div class="text-[10px] text-emerald-400 font-bold">1 ካርቴላ = 10 ብር</div>
-            <div class="text-[10px] text-amber-300">መግቢያ ቦነስ: 10 ብር</div>
+            <div class="text-[10px] text-amber-300">3 ካርቴላ = 1 ቦነስ • 6 = 2 ቦነስ</div>
           </div>
         </div>
 
+        <!-- ACTIVE DEPOSIT -->
         <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-3 space-y-2.5">
-          <div class="text-xs font-black text-emerald-300">🏦 ገንዘብ ማስገባት (DEPOSIT)</div>
+          <div class="text-xs font-black text-emerald-300">🏦 ገንዘብ ማስገባት (DEPOSIT — አክቲቭ)</div>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-2 flex items-center justify-between gap-2">
             <div class="truncate">
               <div class="text-[10px] text-amber-300 font-bold">ቴሌብር (Telebirr)</div>
@@ -477,7 +475,7 @@
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-2 flex items-center justify-between gap-2">
             <div class="truncate">
-              <div class="text-[10px] text-sky-300 font-bold">ሲቢኢ (CBE)</div>
+              <div class="text-[10px] text-sky-300 font-bold">የኢትዮጵያ ንግድ ባንክ (CBE)</div>
               <div id="deposit-cbe-code" class="text-xs font-black text-white">1000700000633</div>
             </div>
             <button onclick="copyTextValue('1000700000633')" class="bg-sky-600 text-white font-black px-2.5 py-1 rounded-lg text-[10px] shrink-0">📋 ኮፒ</button>
@@ -485,13 +483,21 @@
 
           <div class="grid grid-cols-2 gap-2">
             <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">የማስገቢያ ዘዴ</label>
+              <select id="deposit-channel-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs text-white outline-none">
+                <option value="ቴሌብር (0986101838)">ቴሌብር (0986101838)</option>
+                <option value="CBE (1000700000633)">CBE (1000700000633)</option>
+              </select>
+            </div>
+            <div>
               <label class="block text-[10px] text-slate-400 mb-0.5">የብር መጠን</label>
               <input id="instant-deposit-amount" type="number" min="10" placeholder="ለምሳሌ 100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
             </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 mb-0.5">የላኩት ማረጋገጫ ቁጥር</label>
-              <input id="deposit-tx-number" type="text" placeholder="TXN / Receipt..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
-            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">የላኩት ማረጋገጫ ቁጥር</label>
+            <input id="deposit-tx-number" type="text" placeholder="TXN / Receipt..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
           </div>
 
           <button onclick="instantVerifyDeposit()" class="w-full bg-gradient-to-r from-emerald-400 to-emerald-600 text-slate-950 font-black py-2 rounded-xl text-xs">
@@ -499,1130 +505,7 @@
           </button>
         </div>
 
+        <!-- ACTIVE WITHDRAW (TELEBIRR & CBE) -->
         <div class="bg-rose-950/25 border border-rose-500/35 rounded-2xl p-3 space-y-2">
-          <div class="text-xs font-black text-rose-300">💸 ዊዝድሮ (WITHDRAW)</div>
+          <div class="text-xs font-black text-rose-300">💸 ዊዝድሮ ማውጣት (WITHDRAW — ቴሌብር / CBE)</div>
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] text-slate-400 mb-0.5">የሚወጣው ብር</label>
-              <input id="withdraw-amount-input" type="number" min="10" placeholder="ለምሳሌ 100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 mb-0.5">የመቀበያ ስልክ / አካውንት</label>
-              <input id="withdraw-target-input" type="text" placeholder="የእርስዎ ስልክ / አካውንት" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
-            </div>
-          </div>
-          <button onclick="withdrawMoney()" class="w-full bg-rose-500 text-white font-black py-2 rounded-xl text-xs">
-            💳 ዊዝድሮ አረጋግጥና አውጣ
-          </button>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2.5 space-y-1.5">
-          <div class="text-[11px] font-black text-amber-300">🧾 የብር ማረጋገጫ ደረሰኞች</div>
-          <div id="tx-receipts-feed" class="space-y-1 max-h-32 overflow-y-auto text-[10px] text-slate-300">
-            <div class="text-slate-500">ገና ማረጋገጫ አልተመዘገበም።</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: RANK -->
-    <section id="tab-rank" class="hidden space-y-3">
-      <div class="glass-card rounded-2xl p-3 space-y-2">
-        <h2 class="text-sm font-black text-amber-300 text-center">🏆 ምርጥ ተጫዋቾች ደረጃ</h2>
-        <div class="space-y-1.5 text-xs" id="rank-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: PROFILE, YOUR ACCOUNT & SETTINGS -->
-    <section id="tab-settings" class="hidden space-y-3">
-      <div class="glass-card rounded-2xl p-3.5 space-y-3.5">
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
-          <div>
-            <div id="profile-card-name" class="text-xs font-black text-white">ደንበኛ</div>
-            <div id="profile-card-phone" class="text-[11px] text-slate-400">ስልክ አልተቀመጠም</div>
-          </div>
-          <div class="text-right">
-            <div id="profile-card-bal" class="text-base font-black text-emerald-400">10.00</div>
-            <div class="text-[9px] text-amber-300">ቀሪ ሂሳብ (ብር)</div>
-          </div>
-        </div>
-
-        <div class="bg-slate-950 border border-amber-500/30 rounded-2xl p-3 space-y-2">
-          <div class="text-xs font-black text-amber-300">👤 የእርስዎ ስም፣ ስልክ እና መቀበያ አካውንት</div>
-          <input id="rename-input" type="text" placeholder="የእርስዎ ስም..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
-          <input id="rephone-input" type="tel" placeholder="የእርስዎ ስልክ ቁጥር..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
-          <input id="owner-payout-account-input" type="text" placeholder="የእርስዎ የቴሌብር / ባንክ አካውንት..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
-          <button onclick="saveProfileChanges()" class="w-full bg-amber-500 text-slate-950 font-black py-1.5 rounded-xl text-xs">💾 ሴቭ አድርግ</button>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-300 font-bold mb-1">🗣️ የጥሪ ቋንቋ</label>
-          <select id="settings-voice-lang" onchange="syncVoiceLang(this.value)" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-xs font-black text-amber-300 outline-none">
-            <option value="am">አማርኛ</option>
-            <option value="om">አፋን ኦሮሞ</option>
-            <option value="ti">ትግርኛ</option>
-            <option value="so">ሶማሊኛ</option>
-            <option value="wal">ወላይትኛ</option>
-            <option value="sid">ሲዳምኛ</option>
-            <option value="en">እንግሊዝኛ</option>
-            <option value="ar">አረብኛ</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="triggerInstallApp()" class="bg-emerald-600 text-white font-black py-2.5 rounded-xl text-xs">
-            📲 አፑን ጫን
-          </button>
-          <button onclick="shareAppInvite()" class="bg-sky-600 text-white font-black py-2.5 rounded-xl text-xs">
-            🔗 አፑን / ቦቱን ሸር
-          </button>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-1.5 text-[11px] text-slate-300">
-          <div class="font-black text-emerald-300 text-xs">🤖 የቴሌግራም ማስገቢያ ኮድ (Free Entry)</div>
-          <div id="tg-free-code-box" class="font-mono text-amber-300 bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-800 flex justify-between items-center">
-            <span>/start shire_bingo_free</span>
-            <button onclick="copyTgCode()" class="text-[10px] bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded">ኮፒ</button>
-          </div>
-          <button onclick="openRulesModal()" class="w-full text-left bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl font-bold text-amber-300">
-            📄 የጨዋታ ደንቦችና ሕጎች ›
-          </button>
-        </div>
-
-        <!-- SECRET OWNER CONTROLS (HIDDEN FROM CUSTOMERS & NON-SHAREABLE) -->
-        <div class="pt-2 border-t border-slate-800 space-y-2">
-          <div class="flex gap-2">
-            <input id="owner-pin-input" type="password" placeholder="የባለቤት ሚስጥር ኮድ..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
-            <button onclick="unlockOwnerVault()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-1.5 rounded-xl text-xs">ክፈት</button>
-          </div>
-
-          <div id="owner-vault-panel" class="hidden bg-amber-950/20 border border-amber-500/40 rounded-2xl p-3 space-y-2.5">
-            <div class="text-xs font-black text-amber-300">🔐 የባለቤት ሚስጥር ቁጥጥር (ለደንበኞች የተደበቀ)</div>
-
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2 text-xs">
-              <div class="flex items-center justify-between">
-                <span class="text-slate-300 font-bold">የገቢ/ቆረጣ ፐርሰንት:</span>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="adjustSecretCutPercent(-5)" class="px-2.5 py-0.5 rounded bg-rose-600 text-white font-black">-</button>
-                  <span id="secret-cut-percent-label" class="font-mono font-black text-amber-300 w-12 text-center">25%</span>
-                  <button onclick="adjustSecretCutPercent(5)" class="px-2.5 py-0.5 rounded bg-emerald-600 text-white font-black">+</button>
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-1">
-                <button onclick="setSecretCutPercent(0)" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold">0%</button>
-                <button onclick="setSecretCutPercent(25)" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold">25%</button>
-                <button onclick="setSecretCutPercent(50)" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold">50%</button>
-                <button onclick="setSecretCutPercent(100)" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold">100%</button>
-              </div>
-              <div class="text-[11px] text-emerald-300 font-bold">
-                ሚስጥራዊ ድርሻ: <span id="secret-owner-cut-birr">0.00 ብር</span> • ደራሽ: <span id="secret-derash-birr">10.00 ብር</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <button onclick="pickFastCards()" class="bg-amber-500 text-slate-950 font-black py-2 rounded-xl">⚡ ፈጣን ካርቴላ</button>
-              <button onclick="launchStealthOwnerCards()" class="bg-purple-600 text-white font-black py-2 rounded-xl">🕵️ ድብቅ (10)</button>
-            </div>
-            <button onclick="lockOwnerVault()" class="w-full bg-slate-900 text-slate-400 text-[11px] py-1.5 rounded-lg">ሚስጥሩን ቆልፍ</button>
-          </div>
-        </div>
-
-        <button onclick="logoutUser()" class="w-full bg-rose-950/50 border border-rose-500/40 text-rose-300 font-black py-2.5 rounded-xl text-xs">
-          ↪ LOGOUT
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- WINNER MODAL -->
-  <div id="winner-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl pop-in">
-      <div class="text-5xl">👏🏆👏</div>
-      <div class="text-xs font-black uppercase tracking-widest text-amber-300">አውቶማቲክ ቢንጎና ክፍያ ተፈጽሟል!</div>
-      <h2 id="winner-announcement-text" class="text-lg font-black text-white leading-snug"></h2>
-      <p id="winner-payout-text" class="text-sm font-black text-emerald-400"></p>
-      <button onclick="closeWinnerModal()" class="w-full bg-amber-500 text-slate-950 font-black py-2.5 rounded-xl text-xs">ቀጥል</button>
-    </div>
-  </div>
-
-  <!-- BOTTOM 5-TAB NAVIGATION -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 max-w-md mx-auto">
-    <div class="grid grid-cols-5 py-1.5 text-[10px] font-bold text-slate-400">
-      <button onclick="switchTab('home')" id="nav-home" class="nav-btn text-amber-400 flex flex-col items-center gap-0.5"><span class="text-base">🏠</span><span>ጨዋታ</span></button>
-      <button onclick="switchTab('cards')" id="nav-cards" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">🎟️</span><span>1-5000</span></button>
-      <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">💰</span><span>ዋሌት</span></button>
-      <button onclick="switchTab('rank')" id="nav-rank" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">🏆</span><span>ደረጃ</span></button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">⚙️</span><span>ቅንብር</span></button>
-    </div>
-  </nav>
-
-  <script>
-    const APP_URL = 'https://t.me/shire_bingo_789_bot/shirebingo';
-    const BOT_SHARE_LINK = 'https://t.me/shire_bingo_789_bot?start=shire_bingo_free';
-    const TELEBIRR_ACCOUNT = '0986101838';
-    const CBE_ACCOUNT = '1000700000633';
-
-    let deferredInstallPrompt = null;
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    async function triggerInstallApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-      } else {
-        alert('አፑን ለመጫን:\n1. ' + APP_URL + ' ይክፈቱ\n2. ከላይ በቀኝ 3 ነጥብ (⋮) ይንኩ\n3. "Add to Home screen" ወይም "Install app" ይምረጡ!');
-      }
-    }
-
-    // Strictly shares only public app/bot invite (never secret percentages or internal configs)
-    function shareAppInvite() {
-      const shareText = `🎱 Shire Bingo\nየቦት ሊንክ: ${BOT_SHARE_LINK}\nየአፕ ሊንክ: ${APP_URL}`;
-      if (navigator.share) {
-        navigator.share({ title: 'Shire Bingo', text: shareText, url: APP_URL }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(shareText).catch(() => {});
-        alert('የአፑና የቦቱ ሸር ሊንክ ኮፒ ተደርጓል:\n' + shareText);
-      }
-    }
-
-    function copyTgCode() {
-      navigator.clipboard?.writeText('/start shire_bingo_free').catch(() => {});
-      alert('የቴሌግራም ማስገቢያ ኮድ ኮፒ ተደርጓል: /start shire_bingo_free');
-    }
-
-    function copyTextValue(val) {
-      navigator.clipboard?.writeText(val).catch(() => {});
-      alert('ኮፒ ተደርጓል: ' + val);
-    }
-
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      try {
-        tg.ready();
-        tg.expand();
-        tg.setHeaderColor('#020617');
-        tg.setBackgroundColor('#020617');
-      } catch (e) {}
-    }
-
-    const STORAGE_KEY = 'shire_bingo_saved_user_v7';
-    const OWNER_SECRET_PIN = 'SHIRE2026';
-
-    let savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    let isFirstTimeUser = !savedState;
-
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const defaultName = savedState?.user?.name || (tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : '');
-
-    let currentUser = savedState?.user || { name: defaultName, phone: '', pass: '', otp: '', payoutAccount: TELEBIRR_ACCOUNT };
-    let balance = savedState?.balance ?? 10.00;
-    let txReceipts = savedState?.txReceipts || [];
-    let secretCutPercent = typeof savedState?.secretCutPercent === 'number' ? savedState.secretCutPercent : 25;
-
-    let voiceLang = 'am';
-    let zoomLevel = 1.0;
-    let callSpeedMs = 3000;
-    let pendingGateRoom = { id: '1line', name: 'ባለ 1 መስመር', stake: 10, maxMelata: 75 };
-    let currentRoom = { id: '1line', name: 'ባለ 1 መስመር', stake: 10, maxMelata: 75 };
-
-    // Only officially registered cards can play and win; unregistered or jailed cards NEVER win
-    let registeredCardNumbers = [1];
-    let selectedCardNumbers = [1];
-    let totalTableCards = 1;
-    let cartelaPage = 1;
-    let jailedCardNumbers = [];
-    let calledNumbers = [];
-    let gameInterval = null;
-    let isPlaying = false;
-    let generatedOTP = '';
-
-    // Selection & Auto-Start Countdown State (adapts to player/card count)
-    let holdStartInterval = null;
-    let holdSecondsLeft = 30;
-    let isSelectionCountingDown = false;
-
-    // Bingo Close 30s Countdown + Winning Card Showcase State
-    let bingoCloseInterval = null;
-    let bingoCloseTriggeredThisRound = false;
-
-    function isCardRegistered(cardId) {
-      return Number.isInteger(cardId) && cardId >= 1 && cardId <= 5000 && registeredCardNumbers.includes(cardId);
-    }
-
-    function isCardJailed(cardId) {
-      return jailedCardNumbers.includes(cardId);
-    }
-
-    function registerCardNumber(cardId) {
-      if (cardId >= 1 && cardId <= 5000 && !registeredCardNumbers.includes(cardId)) {
-        registeredCardNumbers.push(cardId);
-      }
-    }
-
-    function unregisterCardNumber(cardId) {
-      registeredCardNumbers = registeredCardNumbers.filter(id => id !== cardId);
-    }
-
-    function triggerHapticAndVoice(msg, pattern = [180, 90, 220], letterIdx = 2) {
-      try {
-        if (navigator.vibrate) navigator.vibrate(pattern);
-      } catch (e) {}
-      try {
-        if (tg && tg.HapticFeedback) {
-          tg.HapticFeedback.notificationOccurred('warning');
-        }
-      } catch (e) {}
-      speakText(msg, letterIdx);
-    }
-
-    function computeAutoStartSecondsByCrowd(cardsCount) {
-      if (cardsCount <= 2) return 15;
-      if (cardsCount <= 6) return 30;
-      if (cardsCount <= 20) return 45;
-      return 60;
-    }
-
-    function computeCallIntervalByCrowd(cardsCount) {
-      if (currentRoom.id === 'custom') {
-        const selVal = document.getElementById('customer-order-type')?.value;
-        if (selVal === 'fast_call') return 2200;
-        if (selVal === 'steady_call') return 3500;
-      }
-      if (cardsCount <= 2) return 2400;
-      if (cardsCount <= 6) return 3000;
-      if (cardsCount <= 20) return 3800;
-      return 4500;
-    }
-
-    function clearHoldAndStartTimers() {
-      if (holdStartInterval) {
-        clearInterval(holdStartInterval);
-        holdStartInterval = null;
-      }
-      isSelectionCountingDown = false;
-      const cardsCount = Math.max(totalTableCards, registeredCardNumbers.length);
-      holdSecondsLeft = computeAutoStartSecondsByCrowd(cardsCount);
-      document.getElementById('hold-phase-label').textContent = '⏱️ የማስጀመሪያ ቆጠራ';
-      document.getElementById('hold-phase-sub').textContent = '• ካርቴላ መርጠው ሲጨርሱ በራሱ ይጀምራል';
-      document.getElementById('hold-countdown-display').textContent = `${holdSecondsLeft}s`;
-    }
-
-    function startSelectionAndAutoStart() {
-      if (isPlaying) return;
-      if (holdStartInterval) clearInterval(holdStartInterval);
-      const cardsCount = Math.max(totalTableCards, registeredCardNumbers.length);
-      holdSecondsLeft = computeAutoStartSecondsByCrowd(cardsCount);
-      isSelectionCountingDown = true;
-
-      document.getElementById('hold-phase-label').textContent = `⏳ ቆጠራ (${cardsCount} ካርቴላ)`;
-      document.getElementById('hold-phase-sub').textContent = '• ሲጨርስ በራሱ ያጫውታል';
-      document.getElementById('hold-countdown-display').textContent = `${holdSecondsLeft}s`;
-
-      holdStartInterval = setInterval(() => {
-        holdSecondsLeft--;
-        document.getElementById('hold-countdown-display').textContent = `${Math.max(0, holdSecondsLeft)}s`;
-
-        if (holdSecondsLeft <= 0) {
-          clearInterval(holdStartInterval);
-          holdStartInterval = null;
-          isSelectionCountingDown = false;
-          document.getElementById('hold-phase-label').textContent = '▶ በራሱ እየተጫወተ ነው';
-          document.getElementById('hold-phase-sub').textContent = '';
-          document.getElementById('hold-countdown-display').textContent = '0s';
-
-          if (!isPlaying) {
-            isPlaying = true;
-            document.getElementById('btn-start-game').textContent = '⏸ አቁም';
-            callSpeedMs = computeCallIntervalByCrowd(Math.max(totalTableCards, registeredCardNumbers.length));
-            callNextNumber();
-            gameInterval = setInterval(callNextNumber, callSpeedMs);
-          }
-        }
-      }, 1000);
-    }
-
-    function persistUserState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        user: currentUser,
-        balance,
-        txReceipts,
-        secretCutPercent
-      }));
-      syncProfileCard();
-      syncAccountDisplays();
-      renderTxReceipts();
-      updateRealDerash();
-    }
-
-    function syncAccountDisplays() {
-      document.getElementById('deposit-telebirr-code').textContent = TELEBIRR_ACCOUNT;
-      document.getElementById('deposit-cbe-code').textContent = CBE_ACCOUNT;
-      const wTarget = document.getElementById('withdraw-target-input');
-      if (wTarget && !wTarget.value) {
-        wTarget.value = currentUser.payoutAccount || TELEBIRR_ACCOUNT;
-      }
-    }
-
-    function syncProfileCard() {
-      document.getElementById('profile-card-name').textContent = currentUser.name || 'ደንበኛ';
-      document.getElementById('profile-card-phone').textContent = currentUser.phone || 'ስልክ አልተቀመጠም';
-      document.getElementById('profile-card-bal').textContent = balance.toFixed(2);
-    }
-
-    document.getElementById('auth-name').value = currentUser.name || '';
-    document.getElementById('auth-phone').value = currentUser.phone || '';
-    document.getElementById('auth-pass1').value = currentUser.pass || '';
-    document.getElementById('auth-pass2').value = currentUser.pass || '';
-    document.getElementById('rename-input').value = currentUser.name || '';
-    document.getElementById('rephone-input').value = currentUser.phone || '';
-    document.getElementById('owner-payout-account-input').value = currentUser.payoutAccount || TELEBIRR_ACCOUNT;
-    if (currentUser.name || currentUser.phone) {
-      document.getElementById('header-user-info').textContent = `${currentUser.name || 'ደንበኛ'}${currentUser.phone ? ' • ' + currentUser.phone : ''}`;
-    }
-
-    function openRulesModal() { document.getElementById('rules-modal').classList.remove('hidden'); }
-    function closeRulesModal() { document.getElementById('rules-modal').classList.add('hidden'); }
-    function openBoardSettings() { document.getElementById('board-settings-modal').classList.remove('hidden'); }
-    function closeBoardSettings() { document.getElementById('board-settings-modal').classList.add('hidden'); }
-
-    function setCardColumns(cols) {
-      const container = document.getElementById('active-cards-container');
-      container.className = `grid gap-2 ${cols === 2 ? 'grid-cols-2' : cols === 4 ? 'grid-cols-4' : 'grid-cols-3'}`;
-      [2, 3, 4].forEach(c => {
-        const b = document.getElementById(`col-btn-${c}`);
-        if (c === cols) b.className = 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black';
-        else b.className = 'px-2.5 py-1 rounded-lg bg-slate-800 font-black text-white';
-      });
-    }
-
-    function setMarkerTheme(c1, c2) {
-      document.documentElement.style.setProperty('--marker-bg', `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`);
-      renderActiveCards();
-    }
-
-    function buildNumberList(ones, tens, patternFn) {
-      const arr = [''];
-      for (let n = 1; n <= 75; n++) arr.push(patternFn(n, ones, tens));
-      return arr;
-    }
-
-    const numberDictionaries = {
-      am: buildNumberList(
-        ['','አንድ','ሁለት','ሶስት','አራት','አምስት','ስድስት','ሰባት','ስምንት','ዘጠኝ'],
-        ['','አስር','ሃያ','ሰላሳ','አርባ','ሃምሳ','ስልሳ','ሰብዓ'],
-        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'አስር' : n < 20 ? `አስራ ${o[n - 10]}` : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
-      ),
-      om: buildNumberList(
-        ['','Tokko','Lama','Sadii','Afur','Shan','Ja\'a','Torba','Saddeet','Sagaltama'],
-        ['','Kudha','Digdama','Soddoma','Afurtama','Shantama','Jaatama','Torbaatama'],
-        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'Kudhan' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
-      ),
-      ti: buildNumberList(
-        ['','ሓደ','ክልተ','ሰለስተ','ኣርባዕተ','ሓሙሽተ','ሽዱሽተ','ሸውዓተ','ሸሞንተ','ትሽዓተ'],
-        ['','ዓሰርተ','ዕስራ','ሰላሳ','ኣርብዓ','ሓምሳ','ስድሳ','ሰብዓ'],
-        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'ዓሰርተ' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
-      ),
-      so: buildNumberList(
-        ['','Kow','Labo','Saddex','Afar','Shan','Lix','Toddoba','Sideed','Sagaal'],
-        ['','Toban','Labaatan','Soddon','Afartan','Konton','Lixdan','Toddobaatan'],
-        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'Toban' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${o[n % 10]} iyo ${t[Math.floor(n / 10)]}`)
-      ),
-      wal: buildNumberList(
-        ['','Issuwa','Laa\'a','Heezza','Oidda','Ichashu','Usuppun','Laappuna','Hosppuna','Udduphuna'],
-        ['','Tammu','Laa\'i tammu','Heessi tammu','Oiddi tammu','Ichashu tammu','Usuppun tammu','Laappuna tammu'],
-        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'Tammu' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
-      ),
-      sid: buildNumberList(
-        ['','Mitte','Lame','Sase','Shoole','Onta','Lee','Lamala','Sette','Honse'],
-        ['','Tonne','Lemme','Soddo','Shoi','Onta','Lee','Lamala'],
-        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'Tonne' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
-      ),
-      en: buildNumberList(
-        ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'],
-        ['','Ten','Twenty','Thirty','Forty','Fifty','Sixty','Seventy'],
-        (n, o, t) => {
-          const teens = ['Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
-          if (n < 10) return o[n];
-          if (n < 20) return teens[n - 10];
-          return n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`;
-        }
-      ),
-      ar: buildNumberList(
-        ['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'],
-        ['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون'],
-        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'عشرة' : n < 20 ? `${o[n - 10]} عشر` : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${o[n % 10]} و${t[Math.floor(n / 10)]}`)
-      )
-    };
-
-    const langSpeechCodes = { am:'am-ET', om:'om-ET', ti:'ti-ET', so:'so-SO', wal:'am-ET', sid:'am-ET', en:'en-US', ar:'ar-SA' };
-
-    function formatCallPhrase(letter, num) {
-      const word = numberDictionaries[voiceLang]?.[num] || `${num}`;
-      return `${letter} ${num} — ${word}`;
-    }
-
-    let sharedAudioCtx = null;
-    function unlockAndChime(letterIdx = 0) {
-      try {
-        if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
-        const osc = sharedAudioCtx.createOscillator();
-        const gain = sharedAudioCtx.createGain();
-        const freqs = [523.25, 587.33, 659.25, 783.99, 880.0];
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freqs[letterIdx % freqs.length], sharedAudioCtx.currentTime);
-        gain.gain.setValueAtTime(0.22, sharedAudioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, sharedAudioCtx.currentTime + 0.2);
-        osc.connect(gain);
-        gain.connect(sharedAudioCtx.destination);
-        osc.start();
-        osc.stop(sharedAudioCtx.currentTime + 0.21);
-      } catch (e) {}
-    }
-
-    function speakText(text, letterIdx = 0) {
-      unlockAndChime(letterIdx);
-      if (!('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
-        const utter = new SpeechSynthesisUtterance(text);
-        const targetCode = langSpeechCodes[voiceLang] || 'en-US';
-        utter.lang = targetCode;
-        utter.volume = 1.0;
-        utter.rate = 0.95;
-
-        const voices = window.speechSynthesis.getVoices();
-        if (voices && voices.length > 0) {
-          const prefix = targetCode.split('-')[0].toLowerCase();
-          const exact = voices.find(v => v.lang.toLowerCase().startsWith(prefix));
-          if (exact) utter.voice = exact;
-          else if (prefix === 'ti' || prefix === 'wal' || prefix === 'sid') {
-            const amVoice = voices.find(v => v.lang.toLowerCase().startsWith('am'));
-            if (amVoice) utter.voice = amVoice;
-          }
-        }
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-    }
-
-    function testCurrentVoice() {
-      const sample = formatCallPhrase('B', 5);
-      document.getElementById('spoken-phrase-display').textContent = sample;
-      triggerHapticAndVoice(sample, [150, 70, 150], 0);
-    }
-
-    function playApplauseSound() {
-      try {
-        if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const dur = 1.2;
-        const buf = sharedAudioCtx.createBuffer(1, sharedAudioCtx.sampleRate * dur, sharedAudioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sharedAudioCtx.sampleRate * 0.45));
-        const src = sharedAudioCtx.createBufferSource();
-        src.buffer = buf;
-        const filter = sharedAudioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1800;
-        src.connect(filter);
-        filter.connect(sharedAudioCtx.destination);
-        src.start();
-      } catch (e) {}
-    }
-
-    function syncVoiceLang(val) {
-      voiceLang = val;
-      document.getElementById('voice-lang-select').value = val;
-      document.getElementById('settings-voice-lang').value = val;
-      const sample = calledNumbers.length > 0
-        ? formatCallPhrase(getLetter(calledNumbers[calledNumbers.length - 1]), calledNumbers[calledNumbers.length - 1])
-        : formatCallPhrase('B', 5);
-      document.getElementById('spoken-phrase-display').textContent = sample;
-      speakText(sample, 0);
-    }
-
-    function adjustZoom(d) {
-      zoomLevel = Math.min(1.45, Math.max(0.75, +(zoomLevel + d).toFixed(2)));
-      document.documentElement.style.setProperty('--board-scale', zoomLevel);
-      document.getElementById('zoom-label').textContent = `${Math.round(zoomLevel * 100)}%`;
-    }
-
-    function requestOTP() {
-      unlockAndChime(0);
-      const name = document.getElementById('auth-name').value.trim();
-      const phone = document.getElementById('auth-phone').value.trim();
-      const pass1 = document.getElementById('auth-pass1').value.trim();
-      const pass2 = document.getElementById('auth-pass2').value.trim();
-      if (!name || !phone || !pass1 || !pass2) return alert('ስም፣ ስልክ እና ፓስዋርድ 2 ጊዜ ይሙሉ!');
-      if (pass1 !== pass2) return alert('ሁለቱ ፓስዋርዶች አይመሳሰሉም!');
-      generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
-      document.getElementById('otp-hint').textContent = `ሚስጥር ቁጥር: ${generatedOTP}`;
-      document.getElementById('otp-box').classList.remove('hidden');
-      document.getElementById('btn-request-otp').classList.add('hidden');
-      document.getElementById('btn-verify-otp').classList.remove('hidden');
-    }
-
-    function verifyOTPAndSave() {
-      unlockAndChime(1);
-      if (document.getElementById('auth-otp').value.trim() !== generatedOTP) return alert('ሚስጥር ቁጥሩ ትክክል አይደለም!');
-      const phoneVal = document.getElementById('auth-phone').value.trim();
-      currentUser = {
-        name: document.getElementById('auth-name').value.trim(),
-        phone: phoneVal,
-        pass: document.getElementById('auth-pass1').value.trim(),
-        otp: generatedOTP,
-        payoutAccount: currentUser.payoutAccount || phoneVal || TELEBIRR_ACCOUNT
-      };
-      if (isFirstTimeUser) {
-        balance = 10.00;
-        isFirstTimeUser = false;
-      }
-      persistUserState();
-      refreshWalletUI();
-      document.getElementById('header-user-info').textContent = `${currentUser.name} • ${currentUser.phone}`;
-      document.getElementById('rename-input').value = currentUser.name;
-      document.getElementById('rephone-input').value = currentUser.phone;
-      document.getElementById('owner-payout-account-input').value = currentUser.payoutAccount;
-      document.getElementById('auth-screen').classList.add('hidden');
-      openRoomGate();
-    }
-
-    function saveProfileChanges() {
-      const n = document.getElementById('rename-input').value.trim();
-      const p = document.getElementById('rephone-input').value.trim();
-      const acc = document.getElementById('owner-payout-account-input').value.trim();
-      if (n) currentUser.name = n;
-      if (p) currentUser.phone = p;
-      if (acc) currentUser.payoutAccount = acc;
-      persistUserState();
-      document.getElementById('header-user-info').textContent = `${currentUser.name || 'ደንበኛ'}${currentUser.phone ? ' • ' + currentUser.phone : ''}`;
-      alert('የእርስዎ ስም፣ ስልክ እና አካውንት ሴቭ ተደርጓል!');
-    }
-
-    function logoutUser() { document.getElementById('auth-screen').classList.remove('hidden'); }
-
-    // Secret owner vault controls (hidden from customers)
-    function unlockOwnerVault() {
-      if (document.getElementById('owner-pin-input').value.trim() !== OWNER_SECRET_PIN) return alert('ትክክለኛ የባለቤት ኮድ አይደለም!');
-      document.getElementById('owner-vault-panel').classList.remove('hidden');
-      document.getElementById('owner-pin-input').value = '';
-      updateRealDerash();
-    }
-    function lockOwnerVault() { document.getElementById('owner-vault-panel').classList.add('hidden'); }
-
-    function setSecretCutPercent(pct) {
-      secretCutPercent = Math.min(100, Math.max(0, pct));
-      persistUserState();
-    }
-    function adjustSecretCutPercent(delta) {
-      setSecretCutPercent(secretCutPercent + delta);
-    }
-
-    function pickFastCards() {
-      selectedCardNumbers = [3, 7, 14];
-      registeredCardNumbers = [3, 7, 14];
-      syncTableCardsCount();
-      render5000Picker();
-      renderActiveCards();
-      startSelectionAndAutoStart();
-      switchTab('home');
-    }
-    function launchStealthOwnerCards() {
-      selectedCardNumbers = [1,2,3,4,5,6,7,8,9,10];
-      registeredCardNumbers = [1,2,3,4,5,6,7,8,9,10];
-      syncTableCardsCount();
-      render5000Picker();
-      renderActiveCards();
-      startSelectionAndAutoStart();
-      switchTab('home');
-    }
-
-    function openRoomGate() { document.getElementById('room-gate-screen').classList.remove('hidden'); }
-    function pickGateRoom(id, stake, maxMelata) {
-      const names = { '1line': 'ባለ 1 መስመር', '2line': 'ባለ 2 መስመር', '3line': 'ባለ 3 መስመር', '4line': 'ባለ 4 መስመር', 'custom': 'የትዕዛዝ ጨዋታ' };
-      pendingGateRoom = { id, stake, maxMelata, name: names[id] };
-      document.querySelectorAll('.gate-option').forEach(b => { b.classList.remove('border-2','border-amber-400','bg-amber-500/15','border-purple-400'); b.classList.add('border','border-slate-700','bg-slate-950/70'); });
-      const el = document.getElementById(`gate-${id}`);
-      el.classList.remove('border-slate-700','bg-slate-950/70');
-      el.classList.add('border-2', id === 'custom' ? 'border-purple-400' : 'border-amber-400', 'bg-amber-500/15');
-      document.getElementById('gate-customer-orders').classList.toggle('hidden', id !== 'custom');
-    }
-
-    function enterSelectedRoom() {
-      unlockAndChime(2);
-      currentRoom = { ...pendingGateRoom };
-      document.getElementById('active-room-badge').textContent = `${currentRoom.name} (${currentRoom.stake} ብር)`;
-      const tag = document.getElementById('active-customer-order-tag');
-      if (currentRoom.id === 'custom') {
-        const sel = document.getElementById('customer-order-type');
-        const note = document.getElementById('customer-custom-note').value.trim();
-        tag.classList.remove('hidden');
-        tag.textContent = `ትዕዛዝ: ${sel.options[sel.selectedIndex].text}${note ? ' • ' + note : ''}`;
-      } else {
-        tag.classList.add('hidden');
-      }
-      document.getElementById('room-gate-screen').classList.add('hidden');
-      updateRealDerash();
-      resetRound();
-    }
-
-    function syncTableCardsCount() {
-      const regCount = registeredCardNumbers.length;
-      if (totalTableCards < regCount) totalTableCards = regCount;
-      updateRealDerash();
-    }
-
-    function changeTotalTableCards(delta) {
-      const minRegistered = Math.max(1, registeredCardNumbers.length);
-      totalTableCards = Math.min(5000, Math.max(minRegistered, totalTableCards + delta));
-      updateRealDerash();
-      if (!isPlaying) startSelectionAndAutoStart();
-    }
-
-    // Calculates exact payout by registered cards & secret cut % (without exposing secret % to customers)
-    function updateRealDerash() {
-      const cardsInPlay = Math.max(totalTableCards, registeredCardNumbers.length);
-      const grossPool = cardsInPlay * currentRoom.stake; // 1 registered card = 10 Birr, 2 = 20 Birr
-      const secretCutAmount = +((grossPool * secretCutPercent) / 100).toFixed(2);
-      const netDerash = +(grossPool - secretCutAmount).toFixed(2);
-
-      const paceMs = computeCallIntervalByCrowd(cardsInPlay);
-      const paceLabel = paceMs <= 2500 ? 'ፈጣን' : paceMs <= 3400 ? 'መደበኛ' : 'የሰው ብዛት የተስተካከለ';
-
-      document.getElementById('total-table-cards-count').textContent = cardsInPlay;
-      document.getElementById('active-player-cards-count').textContent = registeredCardNumbers.length;
-      document.getElementById('real-derash-display').textContent = `${netDerash.toFixed(2)} ብር`;
-      document.getElementById('cut-status-badge').innerHTML = `${cardsInPlay} ካርቴላ = ${grossPool.toFixed(2)} ብር • <span id="auto-pace-info" class="text-amber-300">ፍጥነት: ${paceLabel}</span>`;
-
-      if (!isSelectionCountingDown && !isPlaying) {
-        holdSecondsLeft = computeAutoStartSecondsByCrowd(cardsInPlay);
-        document.getElementById('hold-countdown-display').textContent = `${holdSecondsLeft}s`;
-      }
-
-      const pctEl = document.getElementById('secret-cut-percent-label');
-      const cutBirrEl = document.getElementById('secret-owner-cut-birr');
-      const derashBirrEl = document.getElementById('secret-derash-birr');
-      if (pctEl) pctEl.textContent = `${secretCutPercent}%`;
-      if (cutBirrEl) cutBirrEl.textContent = `${secretCutAmount.toFixed(2)} ብር`;
-      if (derashBirrEl) derashBirrEl.textContent = `${netDerash.toFixed(2)} ብር`;
-
-      return netDerash;
-    }
-
-    function toggleCartelaNumber(n) {
-      if (n < 1 || n > 5000) return alert('ከ 1 እስከ 5,000 ያለ ቁጥር ያስገቡ!');
-      const i = selectedCardNumbers.indexOf(n);
-      if (i > -1) {
-        if (selectedCardNumbers.length === 1) return;
-        selectedCardNumbers.splice(i, 1);
-        unregisterCardNumber(n);
-      } else {
-        selectedCardNumbers.push(n);
-        registerCardNumber(n);
-      }
-      syncTableCardsCount();
-      render5000Picker();
-      renderActiveCards();
-      startSelectionAndAutoStart();
-    }
-
-    function jumpAndToggleCartela() {
-      const val = parseInt(document.getElementById('cartela-jump-input').value, 10);
-      if (!val || val < 1 || val > 5000) return alert('ከ 1 እስከ 5000 ያለ ትክክለኛ ቁጥር ያስገቡ!');
-      cartelaPage = Math.ceil(val / 50);
-      if (!selectedCardNumbers.includes(val)) selectedCardNumbers.push(val);
-      registerCardNumber(val);
-      syncTableCardsCount();
-      render5000Picker();
-      renderActiveCards();
-      startSelectionAndAutoStart();
-      document.getElementById('cartela-jump-input').value = '';
-    }
-
-    function changeCartelaPage(delta) {
-      cartelaPage = Math.min(100, Math.max(1, cartelaPage + delta));
-      render5000Picker();
-    }
-
-    function render5000Picker() {
-      const grid = document.getElementById('cartela-5000-grid');
-      grid.innerHTML = '';
-      const start = (cartelaPage - 1) * 50 + 1;
-      const end = Math.min(5000, start + 49);
-      document.getElementById('cartela-page-label').textContent = `#${start} - #${end} (ከ 5,000)`;
-
-      for (let n = start; n <= end; n++) {
-        const active = isCardRegistered(n);
-        const btn = document.createElement('button');
-        btn.textContent = `#${n}`;
-        btn.className = `py-2 rounded-xl text-[11px] font-black border ${active ? 'bg-amber-500 text-slate-950 border-amber-200' : 'bg-slate-950 text-slate-300 border-slate-800'}`;
-        btn.onclick = () => toggleCartelaNumber(n);
-        grid.appendChild(btn);
-      }
-      document.getElementById('picker-selected-count').textContent = registeredCardNumbers.length;
-      document.getElementById('picker-cost-birr').textContent = (registeredCardNumbers.length * currentRoom.stake).toFixed(2);
-    }
-
-    function generateCardMatrix(cardId) {
-      let seed = cardId * 7919 + 104729;
-      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-      const ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
-      const cols = ranges.map(([min, max]) => {
-        const pool = [];
-        for (let i = min; i <= max; i++) pool.push(i);
-        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-        return pool.slice(0, 5);
-      });
-      const grid = [];
-      for (let r = 0; r < 5; r++) {
-        const row = [];
-        for (let c = 0; c < 5; c++) row.push(r === 2 && c === 2 ? 'FREE' : cols[c][r]);
-        grid.push(row);
-      }
-      return grid;
-    }
-
-    // Jailed OR Unregistered cards can NEVER win or be paid
-    function isCardValidWin(cardId) {
-      if (isCardJailed(cardId)) return false;
-      if (!isCardRegistered(cardId)) return false;
-
-      const m = generateCardMatrix(cardId);
-      const isHit = (v) => v === 'FREE' || calledNumbers.includes(v);
-      const hits = m.flat().filter(v => v !== 'FREE' && calledNumbers.includes(v)).length;
-      if (hits < 2) return false;
-
-      let lines = 0;
-      for (let r = 0; r < 5; r++) if (m[r].every(isHit)) lines++;
-      for (let c = 0; c < 5; c++) if ([0,1,2,3,4].every(r => isHit(m[r][c]))) lines++;
-      if ([0,1,2,3,4].every(i => isHit(m[i][i]))) lines++;
-      if ([0,1,2,3,4].every(i => isHit(m[i][4 - i]))) lines++;
-      const fullHouse = m.flat().every(isHit);
-
-      const req = currentRoom.id === '1line' ? 1 : currentRoom.id === '2line' ? 2 : currentRoom.id === '3line' ? 3 : currentRoom.id === '4line' ? 4 : 1;
-      return fullHouse || lines >= req;
-    }
-
-    function renderActiveCards() {
-      const container = document.getElementById('active-cards-container');
-      container.innerHTML = '';
-      const autoMark = document.getElementById('auto-mark-toggle')?.checked ?? true;
-
-      selectedCardNumbers.forEach(cardId => {
-        const isJailed = isCardJailed(cardId);
-        const isReg = isCardRegistered(cardId);
-        const m = generateCardMatrix(cardId);
-        const div = document.createElement('div');
-        const ringClass = isJailed ? 'jailed-red-ring p-2' : !isReg ? 'unregistered-ring p-2' : '';
-        const statusText = isJailed ? 'ታስሯል (አይበላም)' : !isReg ? 'ያልተመዘገበ' : 'የተመዘገበ';
-        const statusColor = isJailed ? 'text-rose-400' : !isReg ? 'text-orange-400' : 'text-emerald-400';
-
-        div.className = `bg-slate-900 border border-slate-800 rounded-xl p-1.5 shadow-md ${ringClass}`;
-        div.innerHTML = `
-          <div class="flex justify-between items-center mb-1 gap-0.5">
-            <span class="bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded text-[9px] font-black">#${cardId}</span>
-            <span class="${statusColor} font-black text-[7px]">${statusText}</span>
-          </div>
-          <div class="grid grid-cols-5 gap-0.5 text-center font-black text-[8px] mb-0.5">
-            <div class="bg-rose-600 rounded">B</div>
-            <div class="bg-amber-500 text-slate-950 rounded">I</div>
-            <div class="bg-emerald-600 rounded">N</div>
-            <div class="bg-sky-600 rounded">G</div>
-            <div class="bg-purple-600 rounded">O</div>
-          </div>
-          <div class="grid grid-cols-5 gap-0.5" id="grid-${cardId}"></div>
-        `;
-        container.appendChild(div);
-        const g = div.querySelector(`#grid-${cardId}`);
-        m.flat().forEach(val => {
-          const cell = document.createElement('button');
-          const marked = isReg && (val === 'FREE' || (autoMark && calledNumbers.includes(val)));
-          cell.className = `bingo-cell rounded border border-slate-700 bg-slate-950 font-black text-[9px] flex items-center justify-center ${
-            val === 'FREE' && isReg ? 'marked !bg-emerald-600 text-[7px]' : marked ? 'marked' : 'text-slate-200'
-          }`;
-          cell.textContent = val === 'FREE' ? '★' : val;
-          cell.onclick = () => {
-            if (!isReg) return alert('ያልተመዘገበ ካርቴላ መጫወትም ሆነ መብላት አይችልም!');
-            cell.classList.toggle('marked');
-          };
-          g.appendChild(cell);
-        });
-      });
-      renderJailedShowcase();
-    }
-
-    function renderJailedShowcase() {
-      const box = document.getElementById('jailed-cards-showcase');
-      const list = document.getElementById('jailed-cards-list');
-      const unregisteredInView = selectedCardNumbers.filter(id => !isCardRegistered(id));
-      const blocked = [...new Set([...jailedCardNumbers, ...unregisteredInView])];
-      if (blocked.length === 0) { box.classList.add('hidden'); return; }
-      box.classList.remove('hidden');
-      list.innerHTML = blocked.map(id => `<span class="w-9 h-9 flex items-center justify-center text-[10px] font-black text-rose-200 jailed-red-ring">#${id}</span>`).join('');
-    }
-
-    // 30-second countdown showing winning card to all players when Bingo closes
-    function start30sCloseCountdownThenShowTurns(winningCards) {
-      if (bingoCloseTriggeredThisRound) return;
-
-      // Enforce strict filter: ONLY registered and non-jailed cards can trigger close & payout
-      const eligibleCards = winningCards.filter(id => isCardRegistered(id) && !isCardJailed(id));
-      if (eligibleCards.length === 0) return;
-
-      bingoCloseTriggeredThisRound = true;
-
-      clearInterval(gameInterval);
-      isPlaying = false;
-      document.getElementById('btn-start-game').textContent = '▶ ጀምር';
-      if (bingoCloseInterval) clearInterval(bingoCloseInterval);
-
-      const winnerName = currentUser.name || 'ተጫዋች';
-      const primaryCardId = eligibleCards[0];
-      const m = generateCardMatrix(primaryCardId);
-
-      const insp = document.getElementById('public-winner-inspector');
-      const badge = document.getElementById('turn-progress-badge');
-      const preview = document.getElementById('inspector-card-preview');
-      const overlayBox = document.getElementById('overlay-winning-card-box');
-
-      const cardMarkup = `
-        <div class="font-bold text-emerald-300 mb-1">አሸናፊ: ${winnerName} • የተመዘገበ ካርቴላ #${primaryCardId}</div>
-        <div class="grid grid-cols-5 gap-1 text-[10px] font-black text-center">
-          ${m.flat().map(v => `<div class="py-1 rounded ${v === 'FREE' || calledNumbers.includes(v) ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-400'}">${v === 'FREE' ? '★' : v}</div>`).join('')}
-        </div>
-      `;
-
-      insp.classList.remove('hidden');
-      badge.textContent = `ካርቴላ #${primaryCardId} • 30s`;
-      preview.innerHTML = cardMarkup;
-      overlayBox.innerHTML = cardMarkup;
-
-      let secLeft = 30;
-      const overlay = document.getElementById('bingo-close-countdown-overlay');
-      const secEl = document.getElementById('bingo-close-seconds');
-      secEl.textContent = `${secLeft}s`;
-      overlay.classList.remove('hidden');
-
-      triggerHapticAndVoice(`ቢንጎ ተዘግቷል። የአሸናፊው የተመዘገበ ካርቴላ ቁጥር ${primaryCardId} ለ30 ሰከንድ ይታያል።`, [200, 100, 200], 3);
-
-      bingoCloseInterval = setInterval(() => {
-        secLeft--;
-        secEl.textContent = `${Math.max(0, secLeft)}s`;
-        if (secLeft <= 0) {
-          clearInterval(bingoCloseInterval);
-          bingoCloseInterval = null;
-          overlay.classList.add('hidden');
-          finalizeWinnerPayout(eligibleCards);
-        }
-      }, 1000);
-    }
-
-    function finalizeWinnerPayout(winningCards) {
-      const validWinnerCards = winningCards.filter(id => isCardRegistered(id) && !isCardJailed(id));
-      if (validWinnerCards.length === 0) return;
-
-      const totalPool = updateRealDerash();
-      const shareEach = totalPool / validWinnerCards.length;
-      balance += shareEach;
-      persistUserState();
-      refreshWalletUI();
-
-      const winnerName = currentUser.name || 'ተጫዋች';
-      const cardListText = validWinnerCards.map(id => `#${id}`).join(', ');
-      const msg = `${winnerName} በተመዘገበ ካርቴላ ${cardListText} በአውቶማቲክ ቢንጎ ዘግተዋል!`;
-      document.getElementById('winner-announcement-text').textContent = msg;
-      document.getElementById('winner-payout-text').textContent = `ትክክለኛ ደራሽ ክፍፍል: ${shareEach.toFixed(2)} ብር`;
-      document.getElementById('winner-modal').classList.remove('hidden');
-
-      playApplauseSound();
-      triggerHapticAndVoice(`${msg} ደራሹ ${shareEach.toFixed(2)} ብር ተከፍሏል!`, [220, 80, 220], 3);
-    }
-
-    function closeWinnerModal() { document.getElementById('winner-modal').classList.add('hidden'); }
-
-    function getLetter(n) {
-      if (n <= 15) return 'B'; if (n <= 30) return 'I'; if (n <= 45) return 'N'; if (n <= 60) return 'G'; return 'O';
-    }
-    function getLetterIdx(n) {
-      if (n <= 15) return 0; if (n <= 30) return 1; if (n <= 45) return 2; if (n <= 60) return 3; return 4;
-    }
-
-    function toggleGame() {
-      unlockAndChime(0);
-      if (isPlaying) {
-        clearInterval(gameInterval);
-        isPlaying = false;
-        document.getElementById('btn-start-game').textContent = '▶ ቀጥል';
-      } else {
-        if (registeredCardNumbers.length === 0) {
-          return alert('ቢያንስ 1 ካርቴላ መመዝገብ አለብዎት! ያልተመዘገበ ካርቴላ አይበላም።');
-        }
-        clearHoldAndStartTimers();
-        isPlaying = true;
-        document.getElementById('btn-start-game').textContent = '⏸ አቁም';
-        callSpeedMs = computeCallIntervalByCrowd(Math.max(totalTableCards, registeredCardNumbers.length));
-        callNextNumber();
-        gameInterval = setInterval(callNextNumber, callSpeedMs);
-      }
-    }
-
-    function callNextNumber() {
-      if (calledNumbers.length >= 75 || bingoCloseTriggeredThisRound) {
-        clearInterval(gameInterval);
-        isPlaying = false;
-        return;
-      }
-      let num;
-      do { num = Math.floor(Math.random() * 75) + 1; } while (calledNumbers.includes(num));
-      calledNumbers.push(num);
-      const letter = getLetter(num);
-      const phrase = formatCallPhrase(letter, num);
-
-      document.getElementById('ball-letter').textContent = letter;
-      document.getElementById('ball-number').textContent = num;
-      document.getElementById('spoken-phrase-display').textContent = phrase;
-      document.getElementById('call-count').textContent = calledNumbers.length;
-      document.getElementById('recent-balls').innerHTML = calledNumbers.slice(-6).reverse().map(n =>
-        `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-amber-300">${getLetter(n)}-${n}</span>`
-      ).join('');
-
-      speakText(phrase, getLetterIdx(num));
-      renderActiveCards();
-
-      // Automatic Bingo across all lines: ONLY registered and non-jailed cards can win
-      const validWins = selectedCardNumbers.filter(id => isCardRegistered(id) && !isCardJailed(id) && isCardValidWin(id));
-      if (validWins.length > 0) {
-        start30sCloseCountdownThenShowTurns(validWins);
-      }
-    }
-
-    function resetRound() {
-      clearInterval(gameInterval);
-      isPlaying = false;
-      bingoCloseTriggeredThisRound = false;
-      clearHoldAndStartTimers();
-      if (bingoCloseInterval) clearInterval(bingoCloseInterval);
-      calledNumbers = [];
-      jailedCardNumbers = [];
-      document.getElementById('public-winner-inspector').classList.add('hidden');
-      document.getElementById('bingo-close-countdown-overlay').classList.add('hidden');
-      document.getElementById('btn-start-game').textContent = '▶ ጀምር';
-      document.getElementById('ball-letter').textContent = '-';
-      document.getElementById('ball-number').textContent = '--';
-      document.getElementById('spoken-phrase-display').textContent = 'ጥሪ ይጠበቃል...';
-      document.getElementById('call-count').textContent = '0';
-      document.getElementById('recent-balls').innerHTML = '<span class="text-slate-500 text-[10px]">ምንም አልተጠራም</span>';
-      renderActiveCards();
-      updateRealDerash();
-    }
-
-    function renderTxReceipts() {
-      const feed = document.getElementById('tx-receipts-feed');
-      if (!txReceipts || txReceipts.length === 0) {
-        feed.innerHTML = '<div class="text-slate-500">ገና ማረጋገጫ አልተመዘገበም።</div>';
-        return;
-      }
-      feed.innerHTML = txReceipts.map(r =>
-        `<div class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 flex justify-between items-center">
-          <span>${r.summary}</span>
-          <span class="text-emerald-400 font-black">✓ የተረጋገጠ</span>
-        </div>`
-      ).join('');
-    }
-
-    function refreshWalletUI() {
-      document.getElementById('wallet-balance').textContent = balance.toFixed(2);
-      document.getElementById('wallet-main-display').textContent = `${balance.toFixed(2)} ብር`;
-      syncProfileCard();
-      syncAccountDisplays();
-      renderTxReceipts();
-    }
-
-    function instantVerifyDeposit() {
-      const amt = parseFloat(document.getElementById('instant-deposit-amount').value);
-      const tx = document.getElementById('deposit-tx-number').value.trim();
-      if (!amt || amt <= 0) return alert('ትክክለኛ የብር መጠን ያስገቡ!');
-      if (!tx) return alert('የላኩትን ብር ማረጋገጫ ቁጥር (TXN / Receipt) ያስገቡ!');
-      balance += amt;
-      txReceipts.unshift({
-        summary: `DEPOSIT +${amt.toFixed(2)} ብር • Ref: ${tx}`
-      });
-      persistUserState();
-      refreshWalletUI();
-      document.getElementById('instant-deposit-amount').value = '';
-      document.getElementById('deposit-tx-number').value = '';
-      alert(`ማረጋገጫ ተመዝግቧል (${tx})! +${amt.toFixed(2)} ብር ገብቷል።`);
-    }
-
-    function withdrawMoney() {
-      const amt = parseFloat(document.getElementById('withdraw-amount-input').value);
-      const target = document.getElementById('withdraw-target-input').value.trim() || currentUser.payoutAccount || TELEBIRR_ACCOUNT;
-      if (!amt || amt <= 0) return alert('የሚወጣውን የብር መጠን ያስገቡ!');
-      if (!target) return alert('የመቀበያ ስልክ ወይም አካውንት ያስገቡ!');
-      if (amt > balance) return alert('በሂሳብዎ ውስጥ በቂ ብር የለም!');
-      const ok = confirm(`${amt.toFixed(2)} ብር ወደ "${target}" ዊዝድሮ ማድረግ ይፈልጋሉ?`);
-      if (!ok) return;
-      balance = +(balance - amt).toFixed(2);
-      const wRef = 'WDR-' + Math.floor(100000 + Math.random() * 900000);
-      txReceipts.unshift({
-        summary: `WITHDRAW -${amt.toFixed(2)} ብር → ${target} • Ref: ${wRef}`
-      });
-      persistUserState();
-      refreshWalletUI();
-      document.getElementById('withdraw-amount-input').value = '';
-      alert(`ዊዝድሮ ተረጋግጧል! ${amt.toFixed(2)} ብር ወጥቷል (${wRef})።`);
-    }
-
-    function postComment() {
-      const inp = document.getElementById('comment-input');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      const item = document.createElement('div');
-      item.className = 'bg-slate-950 border border-slate-800 rounded-xl px-3 py-2';
-      item.innerHTML = `<span class="font-black text-amber-300">${currentUser.name || 'ደንበኛ'}:</span> <span class="text-slate-200">${txt}</span>`;
-      document.getElementById('comments-feed').prepend(item);
-      inp.value = '';
-    }
-
-    function switchTab(tab) {
-      ['home', 'cards', 'wallet', 'rank', 'settings'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.add('hidden');
-        document.getElementById(`nav-${t}`).classList.remove('text-amber-400');
-      });
-      document.getElementById(`tab-${tab}`).classList.remove('hidden');
-      document.getElementById(`nav-${tab}`).classList.add('text-amber-400');
-    }
-
-    const topPlayers = [
-      { name: 'ጃክ', cards: '1,285' }, { name: 'ጌታቸው', cards: '1,180' },
-      { name: 'ወልደ', cards: '1,054' }, { name: 'ኪንግ', cards: '966' }, { name: 'ታፈሰ', cards: '884' }
-    ];
-    document.getElementById('rank-list').innerHTML = topPlayers.map((p, i) => `
-      <div class="flex justify-between items-center bg-slate-950 p-2.5 rounded-xl border border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 font-black flex items-center justify-center">${i + 1}</span>
-          <span class="font-bold text-white">${p.name}</span>
-        </div>
-        <span class="text-emerald-400 font-black">${p.cards} ካርቴላ</span>
-      </div>
-    `).join('');
-
-    refreshWalletUI();
-    updateRealDerash();
-    render5000Picker();
-    renderActiveCards();
-  </script>
-</body>
-</html>
