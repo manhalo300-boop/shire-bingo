@@ -85,4 +85,1222 @@
           <div class="bg-rose-600 rounded py-0.5">B</div>
           <div class="bg-amber-500 text-slate-950 rounded py-0.5">I</div>
           <div class="bg-emerald-600 rounded py-0.5">N</div>
-          <div class="bg
+          <div class="bg-sky-600 rounded py-0.5">G</div>
+          <div class="bg-purple-600 rounded py-0.5">O</div>
+        </div>
+        <div id="rules-pattern-grid" class="grid grid-cols-5 gap-1.5 py-1"></div>
+        <div class="text-center text-xs font-black text-emerald-400">✓ ትክክለኛ ቢንጎ</div>
+      </div>
+      <button onclick="closeRulesModal()" class="w-full bg-emerald-500 text-slate-950 font-black py-2.5 rounded-2xl text-xs">ዝጋ</button>
+    </div>
+  </div>
+
+  <!-- GAME BOARD SETTINGS MODAL -->
+  <div id="board-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-4 max-w-sm w-full space-y-3 my-auto pop-in">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black text-amber-300">⚙️ የጨዋታ ቅንብሮች</h2>
+        <button onclick="closeBoardSettings()" class="text-xs bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <button onclick="resetRound(); closeBoardSettings();" class="w-full flex items-center justify-between bg-slate-950 border border-slate-800 rounded-2xl px-3 py-2.5 text-left">
+          <span class="font-bold text-rose-300">↻ ምልክት የተደረገባቸውን ቁጥሮች አጥፋ (Reset)</span>
+          <span class="text-slate-400">›</span>
+        </button>
+        <button onclick="closeBoardSettings(); switchTab('cards');" class="w-full flex items-center justify-between bg-slate-950 border border-slate-800 rounded-2xl px-3 py-2.5 text-left">
+          <span class="font-bold text-emerald-300">☐ ብዙ ካርቴላዎችን ምረጥ (Select 1-5000)</span>
+          <span class="text-slate-400">›</span>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 pt-1 border-t border-slate-800 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-bold">የካርቴላዎች አደራደር</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">MC</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-bold">በአንድ ረድፍ የካርቴላ ብዛት</span>
+          <div class="flex gap-1">
+            <button onclick="setCardColumns(2)" id="col-btn-2" class="px-2.5 py-1 rounded-lg bg-slate-800 font-black">2</button>
+            <button onclick="setCardColumns(3)" id="col-btn-3" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black">3</button>
+            <button onclick="setCardColumns(4)" id="col-btn-4" class="px-2.5 py-1 rounded-lg bg-slate-800 font-black">4</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-bold">አውቶማቲክ አጥቁር (Auto-mark)</span>
+          <input id="auto-mark-toggle" type="checkbox" checked class="w-4 h-4 accent-emerald-500" />
+        </div>
+
+        <div>
+          <div class="text-slate-300 font-bold mb-1.5">🎨 የማጥቆሪያ ቀለም</div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMarkerTheme('emerald','#10b981','#059669')" class="w-7 h-7 rounded-lg bg-emerald-500 border border-white/30"></button>
+            <button onclick="setMarkerTheme('red','#ef4444','#dc2626')" class="w-7 h-7 rounded-lg bg-red-500 border border-white/30"></button>
+            <button onclick="setMarkerTheme('blue','#3b82f6','#2563eb')" class="w-7 h-7 rounded-lg bg-blue-500 border border-white/30"></button>
+            <button onclick="setMarkerTheme('amber','#f59e0b','#d97706')" class="w-7 h-7 rounded-lg bg-amber-500 border border-white/30"></button>
+            <button onclick="setMarkerTheme('purple','#a855f7','#9333ea')" class="w-7 h-7 rounded-lg bg-purple-500 border border-white/30"></button>
+            <button onclick="setMarkerTheme('pink','#ec4899','#db2777')" class="w-7 h-7 rounded-lg bg-pink-500 border border-white/30"></button>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="closeBoardSettings()" class="w-full bg-emerald-500 text-slate-950 font-black py-2.5 rounded-2xl text-xs">ዝጋ</button>
+    </div>
+  </div>
+
+  <!-- 1. CUSTOMER REGISTRATION & SAVE SCREEN -->
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950/98 backdrop-blur-xl flex flex-col justify-center p-4 max-w-md mx-auto overflow-y-auto">
+    <div class="text-center mb-3">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-emerald-500/20 to-amber-500/20 border border-amber-400/40 shadow-lg mb-1.5">
+        <span class="text-xl">🎱</span>
+        <span class="text-xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 bg-clip-text text-transparent">#shire bingo</span>
+      </div>
+      <p class="text-[11px] text-slate-400">ስም፣ ስልክ፣ ፓስዋርድ 2 ጊዜ እና ሚስጥር ቁጥር ሴቭ ይደረጋል • አዲስ ደንበኛ 10 ብር ቦነስ</p>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-2.5">
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-0.5">1. ሙሉ ስም</label>
+        <input id="auth-name" type="text" placeholder="ስምዎን ያስገቡ..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 outline-none" />
+      </div>
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-0.5">2. ስልክ ቁጥር</label>
+        <input id="auth-phone" type="tel" placeholder="09XXXXXXXX" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-0.5">3. ፓስዋርድ (1)</label>
+          <input id="auth-pass1" type="password" placeholder="••••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-0.5">4. ፓስዋርድ ድጋሚ (2)</label>
+          <input id="auth-pass2" type="password" placeholder="••••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 outline-none" />
+        </div>
+      </div>
+
+      <div id="otp-box" class="hidden space-y-1.5 pt-1">
+        <div class="flex justify-between items-center">
+          <label class="text-[11px] text-emerald-400 font-bold">5. የሚላክለትን ሚስጥር ቁጥር ያስገቡ</label>
+          <span id="otp-hint" class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-mono font-black"></span>
+        </div>
+        <input id="auth-otp" type="number" placeholder="ሚስጥር ቁጥር..." class="w-full bg-slate-950 border border-emerald-500/60 rounded-xl px-3 py-2 text-center text-base font-black tracking-widest text-emerald-300 outline-none" />
+      </div>
+
+      <button id="btn-request-otp" onclick="requestOTP()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black py-2.5 rounded-xl text-xs shadow-lg">
+        📲 ሚስጥር ቁጥር ላክልኝ
+      </button>
+      <button id="btn-verify-otp" onclick="verifyOTPAndSave()" class="hidden w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black py-2.5 rounded-xl text-xs shadow-lg">
+        💾 ሴቭ አድርግና ግባ
+      </button>
+
+      <button onclick="triggerInstallApp()" class="w-full bg-slate-800 border border-slate-700 text-amber-300 font-bold py-2 rounded-xl text-[11px]">
+        📲 አፑን ስልክ ላይ አውርድ
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. MANDATORY PRE-ENTRY ROOM SELECTION GATE -->
+  <div id="room-gate-screen" class="hidden fixed inset-0 z-40 bg-slate-950/98 backdrop-blur-xl flex flex-col justify-center p-4 max-w-md mx-auto overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-3xl p-4 shadow-2xl space-y-3 my-auto">
+      <div class="text-center">
+        <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full font-black">#shire bingo • መደብ ይምረጡ</span>
+        <h2 class="text-base font-black text-white mt-1.5">መጀመሪያ መስመር ወይም ትዕዛዝ ይምረጡ</h2>
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="pickGateRoom('1line', 10, 75)" id="gate-1line" class="gate-option w-full text-left p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15">
+          <div class="flex justify-between"><span class="text-xs font-black">1️⃣ ባለ 1 መስመር</span><span class="text-xs font-black text-amber-300">10 ብር</span></div>
+          <div class="text-[10px] text-slate-300">4 ሰው አይቆረጥም • 5 ካርቴላ 12.50 ቆረጣ / 37.50 ደራሽ</div>
+        </button>
+        <button onclick="pickGateRoom('2line', 10, 75)" id="gate-2line" class="gate-option w-full text-left p-2.5 rounded-2xl border border-slate-700 bg-slate-950/70">
+          <div class="flex justify-between"><span class="text-xs font-black">2️⃣ ባለ 2 መስመር</span><span class="text-xs font-black text-amber-300">10 ብር</span></div>
+          <div class="text-[10px] text-slate-400">አራዳ ቢንጎ + ፉል ሀውስ</div>
+        </button>
+        <button onclick="pickGateRoom('3line', 10, 15)" id="gate-3line" class="gate-option w-full text-left p-2.5 rounded-2xl border border-slate-700 bg-slate-950/70">
+          <div class="flex justify-between"><span class="text-xs font-black">3️⃣ ባለ 3 መስመር</span><span class="text-xs font-black text-emerald-400">10 ብር</span></div>
+          <div class="text-[10px] text-emerald-300">🔥 በ15 ጥሪ መላጣ + ፉል ሀውስ</div>
+        </button>
+        <button onclick="pickGateRoom('4line', 10, 75)" id="gate-4line" class="gate-option w-full text-left p-2.5 rounded-2xl border border-slate-700 bg-slate-950/70">
+          <div class="flex justify-between"><span class="text-xs font-black">4️⃣ ባለ 4 መስመር</span><span class="text-xs font-black text-amber-300">10 ብር</span></div>
+          <div class="text-[10px] text-slate-400">+ ፉል ሀውስ</div>
+        </button>
+        <button onclick="pickGateRoom('custom', 20, 75)" id="gate-custom" class="gate-option w-full text-left p-2.5 rounded-2xl border border-purple-500/40 bg-purple-950/25">
+          <div class="flex justify-between"><span class="text-xs font-black text-purple-300">👑 የትዕዛዝ ጨዋታ</span><span class="text-xs font-black text-amber-300">20 ብር</span></div>
+          <div class="text-[10px] text-slate-300">ለደንበኛ የተለያዩ ትዕዛዞች + ፉል ሀውስ</div>
+        </button>
+      </div>
+
+      <div id="gate-customer-orders" class="hidden bg-slate-950 border border-purple-500/40 rounded-2xl p-2.5 space-y-2">
+        <select id="customer-order-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none">
+          <option value="fast_call">⚡ ትዕዛዝ 1: ፈጣን ጥሪ</option>
+          <option value="steady_call">⏱️ ትዕዛዝ 2: መደበኛ ጥሪ</option>
+          <option value="vip_multi">🎟️ ትዕዛዝ 3: እስከ 5,000 ካርቴላ ትዕዛዝ</option>
+          <option value="fullhouse_focus">🏠 ትዕዛዝ 4: ፉል ሀውስ ትኩረት</option>
+        </select>
+        <input id="customer-custom-note" type="text" placeholder="ለደንበኛ ልዩ ትዕዛዝ ይጻፉ..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
+      </div>
+
+      <button onclick="enterSelectedRoom()" class="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black py-3 rounded-2xl text-sm shadow-lg">
+        🚀 ግባ
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-3 py-2 max-w-md mx-auto w-full">
+    <div class="flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-emerald-500 flex items-center justify-center shadow-md text-slate-950 font-black text-base">
+          #SB
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm font-black tracking-tight bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 bg-clip-text text-transparent truncate">#shire bingo</h1>
+          <p id="header-user-info" class="text-[10px] text-slate-400 truncate">ደንበኛ • ተቀምጧል</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <select id="voice-lang-select" onchange="syncVoiceLang(this.value)" class="bg-slate-900 border border-amber-500/50 text-[10px] font-black text-amber-300 rounded-lg px-1.5 py-1 outline-none">
+          <option value="am">🔊 አማርኛ</option>
+          <option value="om">🔊 አፋን ኦሮሞ</option>
+          <option value="ti">🔊 ትግርኛ</option>
+          <option value="so">🔊 ሶማሊኛ</option>
+          <option value="wal">🔊 ወላይትኛ</option>
+          <option value="sid">🔊 ሲዳምኛ</option>
+          <option value="en">🔊 እንግሊዝኛ</option>
+          <option value="ar">🔊 አረብኛ</option>
+        </select>
+
+        <button onclick="openRulesModal()" title="የጨዋታ ሕጎች" class="bg-slate-900 border border-slate-700 text-amber-300 rounded-lg px-2 py-1 text-[10px] font-black">
+          ሕግ
+        </button>
+
+        <button onclick="openBoardSettings()" title="ቅንብር" class="bg-slate-900 border border-slate-700 text-emerald-300 rounded-lg px-2 py-1 text-[10px] font-black">
+          ⚙️
+        </button>
+
+        <div class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-0.5 text-right">
+          <div class="text-[8px] text-slate-400">ሂሳብ</div>
+          <div id="wallet-balance" class="text-[11px] font-black text-emerald-400">10.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mt-1.5 pt-1.5 border-t border-slate-800/80 text-[10px]">
+      <button onclick="openRoomGate()" class="text-amber-300 font-bold">🕛 ፉል ሀውስ: ቀን 8:00 • ማታ 2:00</button>
+      <div class="flex items-center gap-1">
+        <button onclick="testCurrentVoice()" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-black">🔊 ድምፅ</button>
+        <button onclick="adjustZoom(-0.12)" class="px-1.5 py-0.5 rounded bg-slate-800 font-black text-white">-</button>
+        <span id="zoom-label" class="px-1 font-bold text-emerald-300">100%</span>
+        <button onclick="adjustZoom(0.12)" class="px-1.5 py-0.5 rounded bg-slate-800 font-black text-white">+</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-md mx-auto w-full px-3 pt-3 space-y-3 zoom-wrap" id="main-zoom-area">
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="space-y-3">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 space-y-2">
+        <div class="flex justify-between items-center">
+          <div>
+            <div class="text-[10px] text-slate-400">የተመረጠ መደብ</div>
+            <div id="active-room-badge" class="text-xs font-black text-amber-300">ባለ 1 መስመር (10 ብር)</div>
+            <div id="active-customer-order-tag" class="text-[10px] text-purple-300 mt-0.5 hidden"></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-emerald-400 font-bold">ትክክለኛ ደራሽ: <span id="real-derash-display" class="text-sm font-black">40.00 ብር</span></div>
+            <div id="cut-status-badge" class="text-[10px] text-amber-300 font-bold">4 ካርቴላ: አይቆረጥም (0.00 ብር)</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
+          <span class="text-slate-300 font-bold">👥 በጨዋታው ያሉ ካርቴላዎች ብዛት:</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeTotalTableCards(-1)" class="w-6 h-6 rounded-lg bg-slate-800 font-black text-white">-</button>
+            <span id="total-table-cards-count" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 font-black text-amber-300">4</span>
+            <button onclick="changeTotalTableCards(1)" class="w-6 h-6 rounded-lg bg-slate-800 font-black text-white">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caller Board -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 shadow-lg space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-600 flex flex-col items-center justify-center shadow-lg border-2 border-amber-200">
+              <span id="ball-letter" class="text-[10px] font-black text-slate-950 leading-none">-</span>
+              <span id="ball-number" class="text-xl font-black text-white leading-tight">--</span>
+            </div>
+            <div>
+              <div id="spoken-phrase-display" class="text-xs font-bold text-emerald-300">ጥሪ ይጠበቃል...</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">
+                ጥሪ: <span id="call-count" class="font-black text-white">0</span>/75 • ካርቴላ: <span id="active-player-cards-count" class="font-black text-amber-300">1</span>
+              </div>
+              <div class="text-[10px] text-slate-400">🤖 ሲስተሙ ራሱ ለዘጉት ያካፍላል</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <button id="btn-start-game" onclick="toggleGame()" class="bg-emerald-500 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl">▶ ጀምር</button>
+            <button onclick="resetRound()" class="bg-slate-800 text-slate-200 font-bold text-[11px] px-3 py-1.5 rounded-xl">🔄 አዲስ ዙር</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto py-1 border-t border-slate-800">
+          <span class="text-[10px] text-slate-400 shrink-0">የቅርብ ጥሪዎች:</span>
+          <div id="recent-balls" class="flex items-center gap-1 text-[11px] font-black">
+            <span class="text-slate-500 text-[10px]">ምንም አልተጠራም</span>
+          </div>
+        </div>
+
+        <div id="jailed-cards-showcase" class="hidden pt-2 border-t border-rose-900/60 space-y-1.5">
+          <div class="text-[11px] font-black text-rose-400">🔴 የታሰሩ ካርቴላዎች (በቀይ ክብ):</div>
+          <div id="jailed-cards-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="public-winner-inspector" class="hidden pt-2 border-t border-emerald-800/70 space-y-1.5">
+          <div class="text-[11px] font-black text-emerald-400">🔍 የዘጉት ሰው ካርቴላ (ለሁሉም ተጫዋቾች):</div>
+          <div id="inspector-card-preview" class="bg-slate-950 border border-emerald-500/40 rounded-xl p-2 text-xs text-slate-200"></div>
+        </div>
+      </div>
+
+      <!-- PLAYER CARDS IN CONFIGURABLE COLUMNS (DEFAULT 3) -->
+      <div id="active-cards-container" class="grid grid-cols-3 gap-2"></div>
+
+      <!-- Customer Comment Box -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+        <div class="text-xs font-black text-amber-300">💬 የደንበኛ አስተያየት መስጫ</div>
+        <div class="flex gap-2">
+          <input id="comment-input" type="text" placeholder="አስተያየትዎን ይጻፉ..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-400" />
+          <button onclick="postComment()" class="bg-amber-500 text-slate-950 font-black px-3 py-2 rounded-xl text-xs">ላክ</button>
+        </div>
+        <div id="comments-feed" class="space-y-1.5 max-h-32 overflow-y-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 1 TO 5,000 CARTELA PICKER -->
+    <section id="tab-cards" class="hidden space-y-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-sm font-black text-amber-300">🎟️ ካርቴላ መርጠው ይያዙ (1 - 5,000)</h2>
+            <p class="text-[10px] text-slate-400">ቦነስ: 3/1፣ 6/2፣ 9/3፣ 12/4፣ 15/5... • የሚፈልጉትን ቁጥር ይምረጡ</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-black text-white">ተመርጠዋል: <span id="picker-selected-count" class="text-amber-300">1</span></div>
+            <div class="text-[10px] font-bold text-emerald-400">ቦነስ: +<span id="picker-bonus-count">0</span></div>
+          </div>
+        </div>
+
+        <div class="flex gap-1.5">
+          <input id="cartela-jump-input" type="number" min="1" max="5000" placeholder="ከ 1 እስከ 5000 ቁጥር ይፈልጉ..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-amber-400" />
+          <button onclick="jumpAndToggleCartela()" class="bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs">ምረጥ / ሂድ</button>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs">
+          <button onclick="changeCartelaPage(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800 font-black text-white">◀ ቀዳሚ</button>
+          <span id="cartela-page-label" class="font-black text-amber-300">#1 - #50 (ከ 5,000)</span>
+          <button onclick="changeCartelaPage(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 font-black text-white">ቀጣይ ▶</button>
+        </div>
+
+        <div id="cartela-5000-grid" class="grid grid-cols-5 gap-1.5"></div>
+
+        <button onclick="switchTab('home')" class="w-full bg-emerald-500 text-slate-950 font-black py-2.5 rounded-xl text-xs">
+          ✅ ተደርድሮ ወደ ጨዋታ ግባ
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 3: WALLET & DEPOSIT (TELEBIRR / CBE / ABYSSINIA) -->
+    <section id="tab-wallet" class="hidden space-y-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <div>
+            <div class="text-xs text-slate-400">ዋና ሂሳብ</div>
+            <div id="wallet-main-display" class="text-2xl font-black text-white">10.00 ብር</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-emerald-400 font-bold">🎁 የማስገቢያ ቦነስ: 100/10</div>
+            <div class="text-[10px] text-amber-300">መግቢያ ቦነስ: 10 ብር</div>
+          </div>
+        </div>
+
+        <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-3 space-y-2.5">
+          <div class="text-xs font-black text-emerald-300">🏦 ገንዘብ ማስገባት (DEPOSIT)</div>
+          <div class="text-[10px] text-slate-300">ከታች ካሉት አማራጮች የመረጡትን ይምረጡ፣ ቁጥሩን ኮፒ ያድርጉ እና Transaction Number ያስገቡ፦</div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] text-slate-400">የቴሌብር / አካውንት ቁጥር</div>
+              <div id="deposit-receiver-code" class="text-xs font-black text-white">0948682222 (shire bingo)</div>
+            </div>
+            <button onclick="copyReceiverCode()" class="bg-emerald-600 text-white font-black px-2.5 py-1 rounded-lg text-[10px]">📋 ኮፒ</button>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-300 font-bold mb-1">ባንክ ወይም ዋሌት ይምረጡ፦</label>
+            <select id="deposit-method-select" onchange="updateReceiverDisplay()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white font-bold outline-none">
+              <option value="telebirr">📱 ቴሌብር (0948682222)</option>
+              <option value="cbe">🏦 CBE ባንክ (1000793778353)</option>
+              <option value="abyssinia">🏛️ አቢሲኒያ ባንክ (አካውንት ቅርንጫፍ)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">የብር መጠን</label>
+              <input id="instant-deposit-amount" type="number" min="10" placeholder="ለምሳሌ 100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">TRANSACTION NUMBER</label>
+              <input id="deposit-tx-number" type="text" placeholder="TXN / መልዕክት ቁጥር..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
+            </div>
+          </div>
+
+          <button onclick="instantVerifyDeposit()" class="w-full bg-emerald-500 text-slate-950 font-black py-2 rounded-xl text-xs">
+            ✅ DEPOSIT (100/10 ቦነስ ይጨመራል)
+          </button>
+
+          <!-- Step-by-Step Deposit Guide -->
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-1.5 text-[10px] text-slate-300">
+            <div class="font-black text-emerald-300">እንዴት DEPOSIT ይደረጋል?</div>
+            <div><span class="font-black text-emerald-400">1.</span> ማስገባት የሚፈልጉትን ገንዘብ ከተዘረዘሩት ቁጥሮች/አካውንቶች ወደ አንዱ ያስገቡ።</div>
+            <div><span class="font-black text-emerald-400">2.</span> የመጣውን Transaction Number ወይም መልዕክት ቁጥር ከላይ ያስገቡ።</div>
+            <div><span class="font-black text-emerald-400">3.</span> የገባውን ገንዘብ በየ100 ብር +10 ብር ቦነስ (100/10) ተጨምሮ ወዲያው ይገባል።</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="depositWith100to10(100)" class="bg-emerald-600/80 text-white font-black py-2 rounded-xl text-xs">+ 100 ብር (+10 ቦነስ)</button>
+          <button onclick="withdrawMoney()" class="bg-rose-500 text-white font-black py-2 rounded-xl text-xs">- 100 ብር አውጣ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RANK -->
+    <section id="tab-rank" class="hidden space-y-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2">
+        <h2 class="text-sm font-black text-amber-300 text-center">🏆 ምርጥ ተጫዋቾች ደረጃ</h2>
+        <div class="space-y-1.5 text-xs" id="rank-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROFILE & SETTINGS -->
+    <section id="tab-settings" class="hidden space-y-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3.5">
+        <!-- Profile & Balance Card -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <div id="profile-card-name" class="text-xs font-black text-white">ደንበኛ</div>
+            <div id="profile-card-phone" class="text-[11px] text-slate-400">09XXXXXXXX</div>
+          </div>
+          <div class="text-right">
+            <div id="profile-card-bal" class="text-base font-black text-emerald-400">10.00</div>
+            <div class="text-[9px] text-amber-300">ቀሪ ሂሳብ (ብር)</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 font-bold mb-1">🌐 ቋንቋ</label>
+          <select id="settings-voice-lang" onchange="syncVoiceLang(this.value)" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-xs font-black text-amber-300 outline-none">
+            <option value="am">አማርኛ</option>
+            <option value="om">አፋን ኦሮሞ</option>
+            <option value="ti">ትግርኛ</option>
+            <option value="so">ሶማሊኛ</option>
+            <option value="wal">ወላይትኛ</option>
+            <option value="sid">ሲዳምኛ</option>
+            <option value="en">እንግሊዝኛ</option>
+            <option value="ar">አረብኛ</option>
+          </select>
+        </div>
+
+        <button onclick="triggerInstallApp()" class="w-full bg-emerald-600/90 text-white font-black py-2.5 rounded-xl text-xs">
+          📲 አፑን ስልክ ላይ ጫን
+        </button>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-bold text-emerald-300">💾 የተቀመጠ መረጃ</div>
+          <input id="rename-input" type="text" placeholder="ስም..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+          <input id="rephone-input" type="tel" placeholder="ስልክ..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+          <button onclick="saveProfileChanges()" class="w-full bg-amber-500 text-slate-950 font-black py-1.5 rounded-xl text-xs">ለውጥ አስቀምጥ</button>
+        </div>
+
+        <!-- Support & Social Links -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2 text-[11px] text-slate-300">
+          <div class="font-black text-emerald-300 text-xs">📢 ድጋፍና ማህበራዊ ገጾች</div>
+          <div class="grid grid-cols-3 gap-1.5 text-center font-bold text-[10px]">
+            <a href="https://t.me" target="_blank" class="bg-slate-900 border border-slate-800 py-1.5 rounded-xl text-sky-300">Telegram</a>
+            <a href="https://facebook.com" target="_blank" class="bg-slate-900 border border-slate-800 py-1.5 rounded-xl text-blue-400">Facebook</a>
+            <a href="https://tiktok.com" target="_blank" class="bg-slate-900 border border-slate-800 py-1.5 rounded-xl text-pink-300">TikTok</a>
+          </div>
+          <button onclick="openRulesModal()" class="w-full text-left bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl font-bold text-amber-300">
+            📄 የጨዋታ ደንቦችና ሕጎች ›
+          </button>
+          <div class="text-[10px] text-slate-400 leading-relaxed pt-1">
+            የቴሌብር አካውንት መቀበያ: <strong class="text-white">0948682222</strong> • ድጋፍ ስልክ: <strong class="text-emerald-300">0947725572 / 0958370809</strong>
+          </div>
+        </div>
+
+        <!-- Private Owner Access -->
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <div class="flex gap-2">
+            <input id="owner-pin-input" type="password" placeholder="የባለቤት ሚስጥር ኮድ..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+            <button onclick="unlockOwnerVault()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-1.5 rounded-xl text-xs">ክፈት</button>
+          </div>
+
+          <div id="owner-vault-panel" class="hidden bg-amber-950/20 border border-amber-500/40 rounded-2xl p-3 space-y-2.5">
+            <div class="text-xs font-black text-amber-300">🔐 የባለቤት ሚስጥራዊ ቁጥጥር</div>
+            <div class="text-[11px] text-slate-300">4 ሰው አይቆረጥም • ከ5 ካርቴላ ጀምሮ 25% ይቆረጣል (5 ካርቴላ = 12.50 ቆረጣ / 37.50 ደራሽ)</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="pickFastCards()" class="bg-amber-500 text-slate-950 font-black py-2 rounded-xl">⚡ ፈጣን ካርቴላ</button>
+              <button onclick="launchStealthOwnerCards()" class="bg-purple-600 text-white font-black py-2 rounded-xl">🕵️ ድብቅ (10)</button>
+            </div>
+            <button onclick="lockOwnerVault()" class="w-full bg-slate-900 text-slate-400 text-[11px] py-1.5 rounded-lg">ሚስጥሩን ቆልፍ</button>
+          </div>
+        </div>
+
+        <button onclick="logoutUser()" class="w-full bg-rose-950/50 border border-rose-500/40 text-rose-300 font-black py-2.5 rounded-xl text-xs">
+          ↪ LOGOUT
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- WINNER MODAL -->
+  <div id="winner-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl pop-in">
+      <div class="text-5xl">👏🏆👏</div>
+      <div class="text-xs font-black uppercase tracking-widest text-amber-300">ራስ-ሰር ክፍያ ተፈጽሟል!</div>
+      <h2 id="winner-announcement-text" class="text-lg font-black text-white leading-snug"></h2>
+      <p id="winner-payout-text" class="text-sm font-black text-emerald-400"></p>
+      <button onclick="closeWinnerModal()" class="w-full bg-amber-500 text-slate-950 font-black py-2.5 rounded-xl text-xs">ቀጥል</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM 5-TAB NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 max-w-md mx-auto">
+    <div class="grid grid-cols-5 py-1.5 text-[10px] font-bold text-slate-400">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn text-amber-400 flex flex-col items-center gap-0.5"><span class="text-base">🏠</span><span>ጨዋታ</span></button>
+      <button onclick="switchTab('cards')" id="nav-cards" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">🎟️</span><span>1-5000</span></button>
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">💰</span><span>ዋሌት</span></button>
+      <button onclick="switchTab('rank')" id="nav-rank" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">🏆</span><span>ደረጃ</span></button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-0.5"><span class="text-base">⚙️</span><span>ቅንብር</span></button>
+    </div>
+  </nav>
+
+  <script>
+    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function triggerInstallApp() {
+      if (window.location.hostname.includes('github.com')) {
+        alert('እባክዎ መጀመሪያ የጨዋታውን አድራሻ ይክፈቱ:\nhttps://manhalo300-boop.github.io/shire-bingo/\nከዚያ ይህን ቁልፍ ይንኩ!');
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        alert('አፑን ለመጫን:\n1. Chrome ውስጥ https://manhalo300-boop.github.io/shire-bingo/ ይክፈቱ\n2. ከላይ በቀኝ 3 ነጥብ (⋮) ይንኩ\n3. "Add to Home screen" ወይም "Install app" ይምረጡ!');
+      }
+    }
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor('#020617');
+        tg.setBackgroundColor('#020617');
+      } catch (e) {}
+    }
+
+    const STORAGE_KEY = 'shire_bingo_saved_user_v3';
+    const OWNER_SECRET_PIN = 'SHIRE2026';
+
+    let savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    let isFirstTimeUser = !savedState;
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const defaultName = savedState?.user?.name || (tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : '');
+
+    let currentUser = savedState?.user || { name: defaultName, phone: '', pass: '', otp: '' };
+    let balance = savedState?.balance ?? 10.00;
+    let voiceLang = 'am';
+    let zoomLevel = 1.0;
+    let cardCols = 3;
+    let callSpeedMs = 3000;
+    let pendingGateRoom = { id: '1line', name: 'ባለ 1 መስመር', stake: 10, maxMelata: 75 };
+    let currentRoom = { id: '1line', name: 'ባለ 1 መስመር', stake: 10, maxMelata: 75 };
+    let selectedCardNumbers = [1];
+    let totalTableCards = 4;
+    let cartelaPage = 1;
+    let jailedCardNumbers = [];
+    let calledNumbers = [];
+    let gameInterval = null;
+    let isPlaying = false;
+    let generatedOTP = '';
+
+    function persistUserState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ user: currentUser, balance }));
+      syncProfileCard();
+    }
+
+    function syncProfileCard() {
+      document.getElementById('profile-card-name').textContent = currentUser.name || 'ደንበኛ';
+      document.getElementById('profile-card-phone').textContent = currentUser.phone || '09XXXXXXXX';
+      document.getElementById('profile-card-bal').textContent = balance.toFixed(2);
+    }
+
+    document.getElementById('auth-name').value = currentUser.name || '';
+    document.getElementById('auth-phone').value = currentUser.phone || '';
+    document.getElementById('auth-pass1').value = currentUser.pass || '';
+    document.getElementById('auth-pass2').value = currentUser.pass || '';
+    document.getElementById('rename-input').value = currentUser.name || '';
+    document.getElementById('rephone-input').value = currentUser.phone || '';
+    if (currentUser.name) {
+      document.getElementById('header-user-info').textContent = `${currentUser.name}${currentUser.phone ? ' • ' + currentUser.phone : ''}`;
+    }
+
+    // Build Rules Pattern Preview
+    (function renderRulesPreview() {
+      const g = document.getElementById('rules-pattern-grid');
+      if (!g) return;
+      const greenCells = [0, 1, 5, 6, 10];
+      const redCells = [2, 7, 11, 12, 16, 17, 18];
+      const blueCells = [14, 19, 22, 23, 24];
+      for (let i = 0; i < 25; i++) {
+        const d = document.createElement('div');
+        d.className = 'aspect-square rounded-full flex items-center justify-center text-[10px] font-black ';
+        if (i === 12) d.className += 'bg-red-500 text-white';
+        else if (greenCells.includes(i)) d.className += 'bg-emerald-500 text-white';
+        else if (redCells.includes(i)) d.className += 'bg-red-500 text-white';
+        else if (blueCells.includes(i)) d.className += 'bg-sky-500 text-white';
+        else d.className += 'bg-slate-900 border border-slate-700';
+        if (i === 12) d.textContent = '★';
+        g.appendChild(d);
+      }
+    })();
+
+    function openRulesModal() { document.getElementById('rules-modal').classList.remove('hidden'); }
+    function closeRulesModal() { document.getElementById('rules-modal').classList.add('hidden'); }
+    function openBoardSettings() { document.getElementById('board-settings-modal').classList.remove('hidden'); }
+    function closeBoardSettings() { document.getElementById('board-settings-modal').classList.add('hidden'); }
+
+    function setCardColumns(cols) {
+      cardCols = cols;
+      const container = document.getElementById('active-cards-container');
+      container.className = `grid gap-2 ${cols === 2 ? 'grid-cols-2' : cols === 4 ? 'grid-cols-4' : 'grid-cols-3'}`;
+      [2, 3, 4].forEach(c => {
+        const b = document.getElementById(`col-btn-${c}`);
+        if (c === cols) b.className = 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black';
+        else b.className = 'px-2.5 py-1 rounded-lg bg-slate-800 font-black text-white';
+      });
+    }
+
+    function setMarkerTheme(name, c1, c2) {
+      document.documentElement.style.setProperty('--marker-bg', `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`);
+      renderActiveCards();
+    }
+
+    function updateReceiverDisplay() {
+      const m = document.getElementById('deposit-method-select').value;
+      const el = document.getElementById('deposit-receiver-code');
+      if (m === 'telebirr') el.textContent = '0948682222 (ቴሌብር)';
+      else if (m === 'cbe') el.textContent = '1000793778353 (CBE ባንክ)';
+      else el.textContent = 'አቢሲኒያ ባንክ • 0948682222';
+    }
+
+    function copyReceiverCode() {
+      const txt = document.getElementById('deposit-receiver-code').textContent;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      alert(`ኮፒ ተደርጓል: ${txt}`);
+    }
+
+    // --- 8 LANGUAGES DICTIONARY (1 - 75) ---
+    function buildNumberList(ones, tens, patternFn) {
+      const arr = [''];
+      for (let n = 1; n <= 75; n++) arr.push(patternFn(n, ones, tens));
+      return arr;
+    }
+
+    const numberDictionaries = {
+      am: buildNumberList(
+        ['','አንድ','ሁለት','ሶስት','አራት','አምስት','ስድስት','ሰባት','ስምንት','ዘጠኝ'],
+        ['','አስር','ሃያ','ሰላሳ','አርባ','ሃምሳ','ስልሳ','ሰብዓ'],
+        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'አስር' : n < 20 ? `አስራ ${o[n - 10]}` : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
+      ),
+      om: buildNumberList(
+        ['','Tokko','Lama','Sadii','Afur','Shan','Ja\'a','Torba','Saddeet','Sagaltama'],
+        ['','Kudha','Digdama','Soddoma','Afurtama','Shantama','Jaatama','Torbaatama'],
+        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'Kudhan' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
+      ),
+      ti: buildNumberList(
+        ['','ሓደ','ክልተ','ሰለስተ','ኣርባዕተ','ሓሙሽተ','ሽዱሽተ','ሸውዓተ','ሸሞንተ','ትሽዓተ'],
+        ['','ዓሰርተ','ዕስራ','ሰላሳ','ኣርብዓ','ሓምሳ','ስድሳ','ሰብዓ'],
+        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'ዓሰርተ' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
+      ),
+      so: buildNumberList(
+        ['','Kow','Labo','Saddex','Afar','Shan','Lix','Toddoba','Sideed','Sagaal'],
+        ['','Toban','Labaatan','Soddon','Afartan','Konton','Lixdan','Toddobaatan'],
+        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'Toban' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${o[n % 10]} iyo ${t[Math.floor(n / 10)]}`)
+      ),
+      wal: buildNumberList(
+        ['','Issuwa','Laa\'a','Heezza','Oidda','Ichashu','Usuppun','Laappuna','Hosppuna','Udduphuna'],
+        ['','Tammu','Laa\'i tammu','Heessi tammu','Oiddi tammu','Ichashu tammu','Usuppun tammu','Laappuna tammu'],
+        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'Tammu' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
+      ),
+      sid: buildNumberList(
+        ['','Mitte','Lame','Sase','Shoole','Onta','Lee','Lamala','Sette','Honse'],
+        ['','Tonne','Lemme','Soddo','Shoi','Onta','Lee','Lamala'],
+        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'Tonne' : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`)
+      ),
+      en: buildNumberList(
+        ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'],
+        ['','Ten','Twenty','Thirty','Forty','Fifty','Sixty','Seventy'],
+        (n, o, t) => {
+          const teens = ['Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+          if (n < 10) return o[n];
+          if (n < 20) return teens[n - 10];
+          return n % 10 === 0 ? t[Math.floor(n / 10)] : `${t[Math.floor(n / 10)]} ${o[n % 10]}`;
+        }
+      ),
+      ar: buildNumberList(
+        ['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'],
+        ['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون'],
+        (n, o, t) => n < 10 ? o[n] : n === 10 ? 'عشرة' : n < 20 ? `${o[n - 10]} عشر` : (n % 10 === 0 ? t[Math.floor(n / 10)] : `${o[n % 10]} و${t[Math.floor(n / 10)]}`)
+      )
+    };
+
+    const langSpeechCodes = { am:'am-ET', om:'om-ET', ti:'ti-ET', so:'so-SO', wal:'am-ET', sid:'am-ET', en:'en-US', ar:'ar-SA' };
+
+    function formatCallPhrase(letter, num) {
+      const word = numberDictionaries[voiceLang]?.[num] || `${num}`;
+      return `${letter} ${num} — ${word}`;
+    }
+
+    let sharedAudioCtx = null;
+    function unlockAndChime(letterIdx = 0) {
+      try {
+        if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+        const freqs = [523.25, 587.33, 659.25, 783.99, 880.0];
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freqs[letterIdx % freqs.length], sharedAudioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, sharedAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, sharedAudioCtx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(sharedAudioCtx.destination);
+        osc.start();
+        osc.stop(sharedAudioCtx.currentTime + 0.19);
+      } catch (e) {}
+    }
+
+    function speakText(text, letterIdx = 0) {
+      unlockAndChime(letterIdx);
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+        const utter = new SpeechSynthesisUtterance(text);
+        const targetCode = langSpeechCodes[voiceLang] || 'en-US';
+        utter.lang = targetCode;
+        utter.volume = 1.0;
+        utter.rate = 0.95;
+
+        const voices = window.speechSynthesis.getVoices();
+        if (voices && voices.length > 0) {
+          const prefix = targetCode.split('-')[0].toLowerCase();
+          const exact = voices.find(v => v.lang.toLowerCase().startsWith(prefix));
+          if (exact) utter.voice = exact;
+          else if (prefix === 'ti' || prefix === 'wal' || prefix === 'sid') {
+            const amVoice = voices.find(v => v.lang.toLowerCase().startsWith('am'));
+            if (amVoice) utter.voice = amVoice;
+          }
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function testCurrentVoice() {
+      const sample = formatCallPhrase('B', 5);
+      document.getElementById('spoken-phrase-display').textContent = sample;
+      speakText(sample, 0);
+    }
+
+    function playApplauseSound() {
+      try {
+        if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const dur = 1.2;
+        const buf = sharedAudioCtx.createBuffer(1, sharedAudioCtx.sampleRate * dur, sharedAudioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sharedAudioCtx.sampleRate * 0.45));
+        const src = sharedAudioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = sharedAudioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        src.connect(filter);
+        filter.connect(sharedAudioCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    function syncVoiceLang(val) {
+      voiceLang = val;
+      document.getElementById('voice-lang-select').value = val;
+      document.getElementById('settings-voice-lang').value = val;
+      const sample = calledNumbers.length > 0
+        ? formatCallPhrase(getLetter(calledNumbers[calledNumbers.length - 1]), calledNumbers[calledNumbers.length - 1])
+        : formatCallPhrase('B', 5);
+      document.getElementById('spoken-phrase-display').textContent = sample;
+      speakText(sample, 0);
+    }
+
+    function adjustZoom(d) {
+      zoomLevel = Math.min(1.45, Math.max(0.75, +(zoomLevel + d).toFixed(2)));
+      document.documentElement.style.setProperty('--board-scale', zoomLevel);
+      document.getElementById('zoom-label').textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+    function resetZoom() {
+      zoomLevel = 1;
+      document.documentElement.style.setProperty('--board-scale', 1);
+      document.getElementById('zoom-label').textContent = '100%';
+    }
+
+    function requestOTP() {
+      unlockAndChime(0);
+      const name = document.getElementById('auth-name').value.trim();
+      const phone = document.getElementById('auth-phone').value.trim();
+      const pass1 = document.getElementById('auth-pass1').value.trim();
+      const pass2 = document.getElementById('auth-pass2').value.trim();
+      if (!name || !phone || !pass1 || !pass2) return alert('ስም፣ ስልክ እና ፓስዋርድ 2 ጊዜ ይሙሉ!');
+      if (pass1 !== pass2) return alert('ሁለቱ ፓስዋርዶች አይመሳሰሉም!');
+      generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById('otp-hint').textContent = `ሚስጥር ቁጥር: ${generatedOTP}`;
+      document.getElementById('otp-box').classList.remove('hidden');
+      document.getElementById('btn-request-otp').classList.add('hidden');
+      document.getElementById('btn-verify-otp').classList.remove('hidden');
+    }
+
+    function verifyOTPAndSave() {
+      unlockAndChime(1);
+      if (document.getElementById('auth-otp').value.trim() !== generatedOTP) return alert('ሚስጥር ቁጥሩ ትክክል አይደለም!');
+      currentUser = {
+        name: document.getElementById('auth-name').value.trim(),
+        phone: document.getElementById('auth-phone').value.trim(),
+        pass: document.getElementById('auth-pass1').value.trim(),
+        otp: generatedOTP
+      };
+      if (isFirstTimeUser) {
+        balance = 10.00;
+        isFirstTimeUser = false;
+      }
+      persistUserState();
+      refreshWalletUI();
+      document.getElementById('header-user-info').textContent = `${currentUser.name} • ${currentUser.phone}`;
+      document.getElementById('rename-input').value = currentUser.name;
+      document.getElementById('rephone-input').value = currentUser.phone;
+      document.getElementById('auth-screen').classList.add('hidden');
+      openRoomGate();
+    }
+
+    function saveProfileChanges() {
+      const n = document.getElementById('rename-input').value.trim();
+      const p = document.getElementById('rephone-input').value.trim();
+      if (n) currentUser.name = n;
+      if (p) currentUser.phone = p;
+      persistUserState();
+      document.getElementById('header-user-info').textContent = `${currentUser.name} • ${currentUser.phone}`;
+      alert('መረጃዎ ሴቭ ተደርጓል!');
+    }
+
+    function logoutUser() { document.getElementById('auth-screen').classList.remove('hidden'); }
+
+    function unlockOwnerVault() {
+      if (document.getElementById('owner-pin-input').value.trim() !== OWNER_SECRET_PIN) return alert('ትክክለኛ የባለቤት ኮድ አይደለም!');
+      document.getElementById('owner-vault-panel').classList.remove('hidden');
+      document.getElementById('owner-pin-input').value = '';
+    }
+    function lockOwnerVault() { document.getElementById('owner-vault-panel').classList.add('hidden'); }
+    function pickFastCards() { selectedCardNumbers = [3, 7, 14]; syncTableCardsCount(); render5000Picker(); renderActiveCards(); switchTab('home'); }
+    function launchStealthOwnerCards() { selectedCardNumbers = [1,2,3,4,5,6,7,8,9,10]; syncTableCardsCount(); render5000Picker(); renderActiveCards(); switchTab('home'); }
+
+    function openRoomGate() { document.getElementById('room-gate-screen').classList.remove('hidden'); }
+    function pickGateRoom(id, stake, maxMelata) {
+      const names = { '1line': 'ባለ 1 መስመር', '2line': 'ባለ 2 መስመር', '3line': 'ባለ 3 መስመር', '4line': 'ባለ 4 መስመር', 'custom': 'የትዕዛዝ ጨዋታ' };
+      pendingGateRoom = { id, stake, maxMelata, name: names[id] };
+      document.querySelectorAll('.gate-option').forEach(b => { b.classList.remove('border-2','border-amber-400','bg-amber-500/15','border-purple-400'); b.classList.add('border','border-slate-700','bg-slate-950/70'); });
+      const el = document.getElementById(`gate-${id}`);
+      el.classList.remove('border-slate-700','bg-slate-950/70');
+      el.classList.add('border-2', id === 'custom' ? 'border-purple-400' : 'border-amber-400', 'bg-amber-500/15');
+      document.getElementById('gate-customer-orders').classList.toggle('hidden', id !== 'custom');
+    }
+    function enterSelectedRoom() {
+      unlockAndChime(2);
+      currentRoom = { ...pendingGateRoom };
+      document.getElementById('active-room-badge').textContent = `${currentRoom.name} (${currentRoom.stake} ብር)`;
+      const tag = document.getElementById('active-customer-order-tag');
+      if (currentRoom.id === 'custom') {
+        const sel = document.getElementById('customer-order-type');
+        const note = document.getElementById('customer-custom-note').value.trim();
+        callSpeedMs = sel.value === 'fast_call' ? 2000 : sel.value === 'steady_call' ? 3500 : 3000;
+        tag.classList.remove('hidden');
+        tag.textContent = `ትዕዛዝ: ${sel.options[sel.selectedIndex].text}${note ? ' • ' + note : ''}`;
+      } else {
+        callSpeedMs = 3000;
+        tag.classList.add('hidden');
+      }
+      document.getElementById('room-gate-screen').classList.add('hidden');
+      updateRealDerash();
+      resetRound();
+    }
+
+    function syncTableCardsCount() {
+      if (totalTableCards < selectedCardNumbers.length) totalTableCards = selectedCardNumbers.length;
+      updateRealDerash();
+    }
+    function changeTotalTableCards(delta) {
+      totalTableCards = Math.min(5000, Math.max(selectedCardNumbers.length, totalTableCards + delta));
+      updateRealDerash();
+    }
+    function updateRealDerash() {
+      const cardsInPlay = Math.max(totalTableCards, selectedCardNumbers.length);
+      const grossPool = cardsInPlay * currentRoom.stake;
+      const cutAmount = cardsInPlay <= 4 ? 0 : +(grossPool * 0.25).toFixed(2);
+      const netDerash = +(grossPool - cutAmount).toFixed(2);
+
+      document.getElementById('total-table-cards-count').textContent = cardsInPlay;
+      document.getElementById('active-player-cards-count').textContent = selectedCardNumbers.length;
+      document.getElementById('real-derash-display').textContent = `${netDerash.toFixed(2)} ብር`;
+      document.getElementById('cut-status-badge').textContent = cardsInPlay <= 4
+        ? `${cardsInPlay} ካርቴላ: አይቆረጥም (0.00 ብር)`
+        : `${cardsInPlay} ካርቴላ: ቆረጣ ${cutAmount.toFixed(2)} ብር`;
+      return netDerash;
+    }
+
+    function toggleCartelaNumber(n) {
+      if (n < 1 || n > 5000) return alert('ከ 1 እስከ 5,000 ያለ ቁጥር ያስገቡ!');
+      const i = selectedCardNumbers.indexOf(n);
+      if (i > -1) {
+        if (selectedCardNumbers.length === 1) return;
+        selectedCardNumbers.splice(i, 1);
+      } else {
+        selectedCardNumbers.push(n);
+      }
+      syncTableCardsCount();
+      render5000Picker();
+      renderActiveCards();
+    }
+
+    function jumpAndToggleCartela() {
+      const val = parseInt(document.getElementById('cartela-jump-input').value, 10);
+      if (!val || val < 1 || val > 5000) return alert('ከ 1 እስከ 5000 ያለ ትክክለኛ ቁጥር ያስገቡ!');
+      cartelaPage = Math.ceil(val / 50);
+      if (!selectedCardNumbers.includes(val)) selectedCardNumbers.push(val);
+      syncTableCardsCount();
+      render5000Picker();
+      renderActiveCards();
+      document.getElementById('cartela-jump-input').value = '';
+    }
+
+    function changeCartelaPage(delta) {
+      cartelaPage = Math.min(100, Math.max(1, cartelaPage + delta));
+      render5000Picker();
+    }
+
+    function render5000Picker() {
+      const grid = document.getElementById('cartela-5000-grid');
+      grid.innerHTML = '';
+      const start = (cartelaPage - 1) * 50 + 1;
+      const end = Math.min(5000, start + 49);
+      document.getElementById('cartela-page-label').textContent = `#${start} - #${end} (ከ 5,000)`;
+
+      for (let n = start; n <= end; n++) {
+        const active = selectedCardNumbers.includes(n);
+        const btn = document.createElement('button');
+        btn.textContent = `#${n}`;
+        btn.className = `py-2 rounded-xl text-[11px] font-black border ${active ? 'bg-amber-500 text-slate-950 border-amber-200' : 'bg-slate-950 text-slate-300 border-slate-800'}`;
+        btn.onclick = () => toggleCartelaNumber(n);
+        grid.appendChild(btn);
+      }
+      document.getElementById('picker-selected-count').textContent = selectedCardNumbers.length;
+      document.getElementById('picker-bonus-count').textContent = Math.floor(selectedCardNumbers.length / 3);
+    }
+
+    function generateCardMatrix(cardId) {
+      let seed = cardId * 7919 + 104729;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      const ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
+      const cols = ranges.map(([min, max]) => {
+        const pool = [];
+        for (let i = min; i <= max; i++) pool.push(i);
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        return pool.slice(0, 5);
+      });
+      const grid = [];
+      for (let r = 0; r < 5; r++) {
+        const row = [];
+        for (let c = 0; c < 5; c++) row.push(r === 2 && c === 2 ? 'FREE' : cols[c][r]);
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    function isCardValidWin(cardId) {
+      const m = generateCardMatrix(cardId);
+      const isHit = (v) => v === 'FREE' || calledNumbers.includes(v);
+      const hits = m.flat().filter(v => v !== 'FREE' && calledNumbers.includes(v)).length;
+      if (hits < 2) return false;
+      let lines = 0;
+      for (let r = 0; r < 5; r++) if (m[r].every(isHit)) lines++;
+      for (let c = 0; c < 5; c++) if ([0,1,2,3,4].every(r => isHit(m[r][c]))) lines++;
+      if ([0,1,2,3,4].every(i => isHit(m[i][i]))) lines++;
+      if ([0,1,2,3,4].every(i => isHit(m[i][4 - i]))) lines++;
+      const fullHouse = m.flat().every(isHit);
+      const req = currentRoom.id === '1line' ? 1 : currentRoom.id === '2line' ? 2 : currentRoom.id === '3line' ? 3 : currentRoom.id === '4line' ? 4 : 2;
+      if (currentRoom.id === '3line' && calledNumbers.length > currentRoom.maxMelata) return false;
+      return fullHouse || lines >= req;
+    }
+
+    function renderActiveCards() {
+      const container = document.getElementById('active-cards-container');
+      container.innerHTML = '';
+      const autoMark = document.getElementById('auto-mark-toggle')?.checked ?? true;
+
+      selectedCardNumbers.forEach(cardId => {
+        const isJailed = jailedCardNumbers.includes(cardId);
+        const m = generateCardMatrix(cardId);
+        const div = document.createElement('div');
+        div.className = `bg-slate-900 border border-slate-800 rounded-xl p-1.5 shadow-md ${isJailed ? 'jailed-red-ring p-2' : ''}`;
+        div.innerHTML = `
+          <div class="flex justify-between items-center mb-1 gap-0.5">
+            <span class="bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded text-[9px] font-black">#${cardId}</span>
+            <button onclick="claimBingo(${cardId})" class="bg-emerald-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded">ቢንጎ</button>
+          </div>
+          <div class="grid grid-cols-5 gap-0.5 text-center font-black text-[8px] mb-0.5">
+            <div class="bg-rose-600 rounded">B</div>
+            <div class="bg-amber-500 text-slate-950 rounded">I</div>
+            <div class="bg-emerald-600 rounded">N</div>
+            <div class="bg-sky-600 rounded">G</div>
+            <div class="bg-purple-600 rounded">O</div>
+          </div>
+          <div class="grid grid-cols-5 gap-0.5" id="grid-${cardId}"></div>
+        `;
+        container.appendChild(div);
+        const g = div.querySelector(`#grid-${cardId}`);
+        m.flat().forEach(val => {
+          const cell = document.createElement('button');
+          const marked = val === 'FREE' || (autoMark && calledNumbers.includes(val));
+          cell.className = `bingo-cell rounded border border-slate-700 bg-slate-950 font-black text-[9px] flex items-center justify-center ${
+            val === 'FREE' ? 'marked !bg-emerald-600 text-[7px]' : marked ? 'marked' : 'text-slate-200'
+          }`;
+          cell.textContent = val === 'FREE' ? '★' : val;
+          cell.onclick = () => cell.classList.toggle('marked');
+          g.appendChild(cell);
+        });
+      });
+      renderJailedShowcase();
+    }
+
+    function renderJailedShowcase() {
+      const box = document.getElementById('jailed-cards-showcase');
+      const list = document.getElementById('jailed-cards-list');
+      if (jailedCardNumbers.length === 0) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      list.innerHTML = jailedCardNumbers.map(id => `<span class="w-9 h-9 flex items-center justify-center text-[10px] font-black text-rose-200 jailed-red-ring">#${id}</span>`).join('');
+    }
+
+    function claimBingo(cardId) {
+      if (!isCardValidWin(cardId)) {
+        if (!jailedCardNumbers.includes(cardId)) jailedCardNumbers.push(cardId);
+        renderActiveCards();
+        clearInterval(gameInterval); isPlaying = false;
+        document.getElementById('btn-start-game').textContent = '▶ ጀምር';
+        let sec = 10;
+        const ov = document.getElementById('jail-overlay');
+        document.getElementById('jail-timer').textContent = `${sec}s`;
+        ov.classList.remove('hidden');
+        speakText(`${currentUser.name || 'ተጫዋች'} በትክክል ሳይዘጉ በመውጣትዎ ታስረዋል`, 0);
+        const iv = setInterval(() => {
+          sec--; document.getElementById('jail-timer').textContent = `${sec}s`;
+          if (sec <= 0) { clearInterval(iv); ov.classList.add('hidden'); }
+        }, 1000);
+        return;
+      }
+      autoSplitAndAnnounceWinners([cardId]);
+    }
+
+    function autoSplitAndAnnounceWinners(winningCards) {
+      clearInterval(gameInterval); isPlaying = false;
+      document.getElementById('btn-start-game').textContent = '▶ ጀምር';
+
+      const totalPool = updateRealDerash();
+      const shareEach = totalPool / winningCards.length;
+      balance += shareEach;
+      persistUserState();
+      refreshWalletUI();
+
+      const winnerName = currentUser.name || 'ተጫዋች';
+      const cardListText = winningCards.map(id => `#${id}`).join(', ');
+      const msg = `${winnerName} በካርቴላ ${cardListText} ዘግተዋል!`;
+      document.getElementById('winner-announcement-text').textContent = msg;
+      document.getElementById('winner-payout-text').textContent = `ትክክለኛ ደራሽ ክፍፍል: ${shareEach.toFixed(2)} ብር`;
+      document.getElementById('winner-modal').classList.remove('hidden');
+
+      const insp = document.getElementById('public-winner-inspector');
+      insp.classList.remove('hidden');
+      const m = generateCardMatrix(winningCards[0]);
+      document.getElementById('inspector-card-preview').innerHTML = `
+        <div class="font-bold text-emerald-300 mb-1">አሸናፊ: ${winnerName} • ካርቴላ ${cardListText}</div>
+        <div class="grid grid-cols-5 gap-1 text-[10px] font-black text-center">
+          ${m.flat().map(v => `<div class="py-1 rounded ${v === 'FREE' || calledNumbers.includes(v) ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-400'}">${v === 'FREE' ? '★' : v}</div>`).join('')}
+        </div>
+      `;
+
+      playApplauseSound();
+      speakText(`${msg} የሚደርሰው ${shareEach.toFixed(2)} ብር ወዲያው ተሰጥቷል!`, 3);
+    }
+
+    function closeWinnerModal() { document.getElementById('winner-modal').classList.add('hidden'); }
+
+    function getLetter(n) {
+      if (n <= 15) return 'B'; if (n <= 30) return 'I'; if (n <= 45) return 'N'; if (n <= 60) return 'G'; return 'O';
+    }
+    function getLetterIdx(n) {
+      if (n <= 15) return 0; if (n <= 30) return 1; if (n <= 45) return 2; if (n <= 60) return 3; return 4;
+    }
+
+    function toggleGame() {
+      unlockAndChime(0);
+      if (isPlaying) { clearInterval(gameInterval); isPlaying = false; document.getElementById('btn-start-game').textContent = '▶ ቀጥል'; }
+      else { isPlaying = true; document.getElementById('btn-start-game').textContent = '⏸ አቁም'; callNextNumber(); gameInterval = setInterval(callNextNumber, callSpeedMs); }
+    }
+    function callNextNumber() {
+      if (calledNumbers.length >= 75) { clearInterval(gameInterval); isPlaying = false; return; }
+      let num;
+      do { num = Math.floor(Math.random() * 75) + 1; } while (calledNumbers.includes(num));
+      calledNumbers.push(num);
+      const letter = getLetter(num);
+      const phrase = formatCallPhrase(letter, num);
+
+      document.getElementById('ball-letter').textContent = letter;
+      document.getElementById('ball-number').textContent = num;
+      document.getElementById('spoken-phrase-display').textContent = phrase;
+      document.getElementById('call-count').textContent = calledNumbers.length;
+      document.getElementById('recent-balls').innerHTML = calledNumbers.slice(-6).reverse().map(n =>
+        `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-amber-300">${getLetter(n)}-${n}</span>`
+      ).join('');
+
+      speakText(phrase, getLetterIdx(num));
+      renderActiveCards();
+
+      const validWins = selectedCardNumbers.filter(id => isCardValidWin(id));
+      if (validWins.length > 0) autoSplitAndAnnounceWinners(validWins);
+    }
+    function resetRound() {
+      clearInterval(gameInterval); isPlaying = false;
+      calledNumbers = []; jailedCardNumbers = [];
+      document.getElementById('public-winner-inspector').classList.add('hidden');
+      document.getElementById('btn-start-game').textContent = '▶ ጀምር';
+      document.getElementById('ball-letter').textContent = '-';
+      document.getElementById('ball-number').textContent = '--';
+      document.getElementById('spoken-phrase-display').textContent = 'ጥሪ ይጠበቃል...';
+      document.getElementById('call-count').textContent = '0';
+      document.getElementById('recent-balls').innerHTML = '<span class="text-slate-500 text-[10px]">ምንም አልተጠራም</span>';
+      renderActiveCards();
+      updateRealDerash();
+    }
+
+    function refreshWalletUI() {
+      document.getElementById('wallet-balance').textContent = balance.toFixed(2);
+      document.getElementById('wallet-main-display').textContent = `${balance.toFixed(2)} ብር`;
+      syncProfileCard();
+    }
+    function depositWith100to10(amount) {
+      const bonus = Math.floor(amount / 100) * 10;
+      balance += amount + bonus;
+      persistUserState();
+      refreshWalletUI();
+      alert(`+${amount.toFixed(2)} ብር ገብቷል + ${bonus.toFixed(2)} ብር ቦነስ (100/10)!`);
+    }
+    function instantVerifyDeposit() {
+      const amt = parseFloat(document.getElementById('instant-deposit-amount').value);
+      const tx = document.getElementById('deposit-tx-number').value.trim();
+      if (!amt || amt <= 0) return alert('ትክክለኛ የብር መጠን ያስገቡ!');
+      if (!tx) return alert('እባክዎ Transaction Number ወይም የመልዕክት ቁጥር ያስገቡ!');
+      const bonus = Math.floor(amt / 100) * 10;
+      balance += amt + bonus;
+      persistUserState();
+      refreshWalletUI();
+      document.getElementById('instant-deposit-amount').value = '';
+      document.getElementById('deposit-tx-number').value = '';
+      alert(`Deposit ተረጋግጧል (${tx})! +${amt.toFixed(2)} ብር + ${bonus.toFixed(2)} ብር ቦነስ ተጨምሯል።`);
+    }
+    function withdrawMoney() {
+      if (balance < 100) return alert('በቂ ሂሳብ የለም!');
+      balance -= 100;
+      persistUserState();
+      refreshWalletUI();
+    }
+
+    function postComment() {
+      const inp = document.getElementById('comment-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const item = document.createElement('div');
+      item.className = 'bg-slate-950 border border-slate-800 rounded-xl px-3 py-2';
+      item.innerHTML = `<span class="font-black text-amber-300">${currentUser.name || 'ደንበኛ'}:</span> <span class="text-slate-200">${txt}</span>`;
+      document.getElementById('comments-feed').prepend(item);
+      inp.value = '';
+    }
+
+    function switchTab(tab) {
+      ['home', 'cards', 'wallet', 'rank', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        document.getElementById(`nav-${t}`).classList.remove('text-amber-400');
+      });
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.getElementById(`nav-${tab}`).classList.add('text-amber-400');
+    }
+
+    const topPlayers = [
+      { name: 'ጃክ', cards: '1,285' }, { name: 'ጌታቸው', cards: '1,180' },
+      { name: 'ወልደ', cards: '1,054' }, { name: 'ኪንግ', cards: '966' }, { name: 'ታፈሰ', cards: '884' }
+    ];
+    document.getElementById('rank-list').innerHTML = topPlayers.map((p, i) => `
+      <div class="flex justify-between items-center bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 font-black flex items-center justify-center">${i + 1}</span>
+          <span class="font-bold text-white">${p.name}</span>
+        </div>
+        <span class="text-emerald-400 font-black">${p.cards} ካርቴላ</span>
+      </div>
+    `).join('');
+
+    refreshWalletUI();
+    updateRealDerash();
+    render5000Picker();
+    renderActiveCards();
+  </script>
+</body>
+</html>
