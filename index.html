@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
   <meta name="theme-color" content="#020617" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="#shire bingo" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>#shire bingo — Multi-Language Voice Edition</title>
+  <title>#shire bingo — Telegram & App Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+Ethiopic:wght@400;600;800;900&display=swap" rel="stylesheet" />
@@ -420,13 +420,52 @@
   </nav>
 
   <script>
+    // --- DYNAMIC PWA MANIFEST SO APP INSTALL WORKS IN BROWSER ---
+    (function setupDynamicManifest() {
+      try {
+        const manifest = {
+          name: "#shire bingo",
+          short_name: "#shire bingo",
+          start_url: window.location.pathname || "./",
+          scope: "./",
+          display: "standalone",
+          background_color: "#020617",
+          theme_color: "#020617",
+          icons: [{
+            src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><text x="96" y="118" font-size="78" font-weight="900" text-anchor="middle" fill="#fbbf24">#SB</text></svg>'),
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    // --- TELEGRAM MINI APP INIT ---
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor("#020617");
+        tg.setBackgroundColor("#020617");
+      } catch (e) {}
+    }
+
     const STORAGE_KEY = 'shire_bingo_saved_user_v1';
     const OWNER_SECRET_PIN = 'SHIRE2026';
 
     let savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     let isFirstTimeUser = !savedState;
 
-    let currentUser = savedState?.user || { name: '', phone: '', pass: '' };
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const defaultName = savedState?.user?.name || (tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : '');
+
+    let currentUser = savedState?.user || { name: defaultName, phone: '', pass: '' };
     let balance = savedState?.balance ?? 10.00;
     let cutPercent = 2.50;
     let voiceLang = 'am';
@@ -445,28 +484,22 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ user: currentUser, balance }));
     }
 
-    if (savedState?.user) {
-      document.getElementById('auth-name').value = savedState.user.name || '';
-      document.getElementById('auth-phone').value = savedState.user.phone || '';
-      document.getElementById('auth-pass').value = savedState.user.pass || '';
-      document.getElementById('rename-input').value = savedState.user.name || '';
-      document.getElementById('rephone-input').value = savedState.user.phone || '';
-      if (savedState.user.name) {
-        document.getElementById('header-user-info').textContent = `${savedState.user.name} • ${savedState.user.phone}`;
-      }
+    document.getElementById('auth-name').value = currentUser.name || '';
+    document.getElementById('auth-phone').value = currentUser.phone || '';
+    document.getElementById('auth-pass').value = currentUser.pass || '';
+    document.getElementById('rename-input').value = currentUser.name || '';
+    document.getElementById('rephone-input').value = currentUser.phone || '';
+    if (currentUser.name) {
+      document.getElementById('header-user-info').textContent = `${currentUser.name}${currentUser.phone ? ' • ' + currentUser.phone : ''}`;
     }
 
-    // --- FULL 1-75 NUMBER DICTIONARY FOR ALL 8 LANGUAGES ---
     function buildNumberList(ones, tens, patternFn) {
       const arr = [''];
-      for (let n = 1; n <= 75; n++) {
-        arr.push(patternFn(n, ones, tens));
-      }
+      for (let n = 1; n <= 75; n++) arr.push(patternFn(n, ones, tens));
       return arr;
     }
 
     const numberDictionaries = {
-      // 1. አማርኛ (Amharic)
       am: buildNumberList(
         ['','አንድ','ሁለት','ሶስት','አራት','አምስት','ስድስት','ሰባት','ስምንት','ዘጠኝ'],
         ['','አስር','ሃያ','ሰላሳ','አርባ','ሃምሳ','ስልሳ','ሰብዓ'],
@@ -478,7 +511,6 @@
           return rem === 0 ? t[ten] : `${t[ten]} ${o[rem]}`;
         }
       ),
-      // 2. አፋን ኦሮሞ (Afaan Oromoo)
       om: buildNumberList(
         ['','Tokko','Lama','Sadii','Afur','Shan','Ja\'a','Torba','Saddeet','Sagaltama'],
         ['','Kudha','Digdama','Soddoma','Afurtama','Shantama','Jaatama','Torbaatama'],
@@ -489,7 +521,6 @@
           return rem === 0 ? t[ten] : `${t[ten]} ${o[rem]}`;
         }
       ),
-      // 3. ትግርኛ (Tigrinya)
       ti: buildNumberList(
         ['','ሓደ','ክልተ','ሰለስተ','ኣርባዕተ','ሓሙሽተ','ሽዱሽተ','ሸውዓተ','ሸሞንተ','ትሽዓተ'],
         ['','ዓሰርተ','ዕስራ','ሰላሳ','ኣርብዓ','ሓምሳ','ስድሳ','ሰብዓ'],
@@ -499,7 +530,6 @@
           return rem === 0 ? t[ten] : `${t[ten]} ${o[rem]}`;
         }
       ),
-      // 4. ሶማሊኛ (Somali)
       so: buildNumberList(
         ['','Kow','Labo','Saddex','Afar','Shan','Lix','Toddoba','Sideed','Sagaal'],
         ['','Toban','Labaatan','Soddon','Afartan','Konton','Lixdan','Toddobaatan'],
@@ -509,7 +539,6 @@
           return rem === 0 ? t[ten] : `${o[rem]} iyo ${t[ten]}`;
         }
       ),
-      // 5. ወላይትኛ (Wolaytta)
       wal: buildNumberList(
         ['','Issuwa','Laa\'a','Heezza','Oidda','Ichashu','Usuppun','Laappuna','Hosppuna','Udduphuna'],
         ['','Tammu','Laa\'i tammu','Heessi tammu','Oiddi tammu','Ichashu tammu','Usuppun tammu','Laappuna tammu'],
@@ -519,7 +548,6 @@
           return rem === 0 ? t[ten] : `${t[ten]} ${o[rem]}`;
         }
       ),
-      // 6. ሲዳምኛ (Sidaamu)
       sid: buildNumberList(
         ['','Mitte','Lame','Sase','Shoole','Onta','Lee','Lamala','Sette','Honse'],
         ['','Tonne','Lemme','Soddo','Shoi','Onta','Lee','Lamala'],
@@ -529,7 +557,6 @@
           return rem === 0 ? t[ten] : `${t[ten]} ${o[rem]}`;
         }
       ),
-      // 7. እንግሊዝኛ (English)
       en: buildNumberList(
         ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'],
         ['','Ten','Twenty','Thirty','Forty','Fifty','Sixty','Seventy'],
@@ -541,7 +568,6 @@
           return rem === 0 ? t[ten] : `${t[ten]} ${o[rem]}`;
         }
       ),
-      // 8. አረብኛ (Arabic)
       ar: buildNumberList(
         ['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'],
         ['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون'],
@@ -557,16 +583,7 @@
       )
     };
 
-    const langSpeechCodes = {
-      am: 'am-ET',
-      om: 'om-ET',
-      ti: 'ti-ET',
-      so: 'so-SO',
-      wal: 'am-ET',
-      sid: 'am-ET',
-      en: 'en-US',
-      ar: 'ar-SA'
-    };
+    const langSpeechCodes = { am:'am-ET', om:'om-ET', ti:'ti-ET', so:'so-SO', wal:'am-ET', sid:'am-ET', en:'en-US', ar:'ar-SA' };
 
     function formatCallPhrase(letter, num) {
       const word = numberDictionaries[voiceLang]?.[num] || `${num}`;
@@ -584,9 +601,8 @@
       if (voices && voices.length > 0) {
         const prefix = targetCode.split('-')[0].toLowerCase();
         const exact = voices.find(v => v.lang.toLowerCase().startsWith(prefix));
-        if (exact) {
-          utter.voice = exact;
-        } else if (prefix === 'ti' || prefix === 'wal' || prefix === 'sid') {
+        if (exact) utter.voice = exact;
+        else if (prefix === 'ti' || prefix === 'wal' || prefix === 'sid') {
           const amVoice = voices.find(v => v.lang.toLowerCase().startsWith('am'));
           if (amVoice) utter.voice = amVoice;
         }
@@ -637,7 +653,6 @@
       document.getElementById('zoom-label').textContent = '100%';
     }
 
-    // --- AUTH ---
     function requestOTP() {
       const name = document.getElementById('auth-name').value.trim();
       const phone = document.getElementById('auth-phone').value.trim();
@@ -682,7 +697,6 @@
 
     function logoutUser() { document.getElementById('auth-screen').classList.remove('hidden'); }
 
-    // --- OWNER VAULT ---
     function unlockOwnerVault() {
       if (document.getElementById('owner-pin-input').value.trim() !== OWNER_SECRET_PIN) return alert('ትክክለኛ የባለቤት ኮድ አይደለም!');
       document.getElementById('owner-vault-panel').classList.remove('hidden');
@@ -698,7 +712,6 @@
     function pickFastCards() { selectedCardNumbers = [3, 7, 14]; render1to50Picker(); renderActiveCards(); switchTab('home'); }
     function launchStealthOwnerCards() { selectedCardNumbers = [1,2,3,4,5,6,7,8,9,10]; render1to50Picker(); renderActiveCards(); switchTab('home'); }
 
-    // --- ROOM GATE ---
     function openRoomGate() { document.getElementById('room-gate-screen').classList.remove('hidden'); }
     function pickGateRoom(id, stake, maxMelata) {
       const names = { '1line': 'ባለ 1 መስመር', '2line': 'ባለ 2 መስመር', '3line': 'ባለ 3 መስመር', '4line': 'ባለ 4 መስመር', 'custom': 'የትዕዛዝ ጨዋታ' };
@@ -737,7 +750,6 @@
       return netDerash;
     }
 
-    // --- 1-50 PICKER ---
     function render1to50Picker() {
       const grid = document.getElementById('cartela-1to50-grid');
       grid.innerHTML = '';
@@ -760,6 +772,250 @@
       document.getElementById('picker-bonus-count').textContent = Math.floor(selectedCardNumbers.length / 3);
     }
 
-    // --- CARDS IN 3-COLUMN GRID ---
     function generateCardMatrix(cardId) {
-      let seed = cardId * 791
+      let seed = cardId * 7919 + 104729;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      const ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
+      const cols = ranges.map(([min, max]) => {
+        const pool = [];
+        for (let i = min; i <= max; i++) pool.push(i);
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        return pool.slice(0, 5);
+      });
+      const grid = [];
+      for (let r = 0; r < 5; r++) {
+        const row = [];
+        for (let c = 0; c < 5; c++) row.push(r === 2 && c === 2 ? 'FREE' : cols[c][r]);
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    function isCardValidWin(cardId) {
+      const m = generateCardMatrix(cardId);
+      const isHit = (v) => v === 'FREE' || calledNumbers.includes(v);
+      const hits = m.flat().filter(v => v !== 'FREE' && calledNumbers.includes(v)).length;
+      if (hits < 2) return false;
+      let lines = 0;
+      for (let r = 0; r < 5; r++) if (m[r].every(isHit)) lines++;
+      for (let c = 0; c < 5; c++) if ([0,1,2,3,4].every(r => isHit(m[r][c]))) lines++;
+      if ([0,1,2,3,4].every(i => isHit(m[i][i]))) lines++;
+      if ([0,1,2,3,4].every(i => isHit(m[i][4 - i]))) lines++;
+      const fullHouse = m.flat().every(isHit);
+      const req = currentRoom.id === '1line' ? 1 : currentRoom.id === '2line' ? 2 : currentRoom.id === '3line' ? 3 : currentRoom.id === '4line' ? 4 : 2;
+      if (currentRoom.id === '3line' && calledNumbers.length > currentRoom.maxMelata) return false;
+      return fullHouse || lines >= req;
+    }
+
+    function renderActiveCards() {
+      const container = document.getElementById('active-cards-container');
+      container.innerHTML = '';
+      selectedCardNumbers.forEach(cardId => {
+        const isJailed = jailedCardNumbers.includes(cardId);
+        const m = generateCardMatrix(cardId);
+        const div = document.createElement('div');
+        div.className = `bg-slate-900 border border-slate-800 rounded-xl p-1.5 shadow-md ${isJailed ? 'jailed-red-ring p-2' : ''}`;
+        div.innerHTML = `
+          <div class="flex justify-between items-center mb-1 gap-0.5">
+            <span class="bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded text-[9px] font-black">#${cardId}</span>
+            <button onclick="claimBingo(${cardId})" class="bg-emerald-500 text-slate-950 font-black text-[9px] px-1.5 py-0.5 rounded">ቢንጎ</button>
+          </div>
+          <div class="grid grid-cols-5 gap-0.5 text-center font-black text-[8px] mb-0.5">
+            <div class="bg-rose-600 rounded">B</div>
+            <div class="bg-amber-500 text-slate-950 rounded">I</div>
+            <div class="bg-emerald-600 rounded">N</div>
+            <div class="bg-sky-600 rounded">G</div>
+            <div class="bg-purple-600 rounded">O</div>
+          </div>
+          <div class="grid grid-cols-5 gap-0.5" id="grid-${cardId}"></div>
+        `;
+        container.appendChild(div);
+        const g = div.querySelector(`#grid-${cardId}`);
+        m.flat().forEach(val => {
+          const cell = document.createElement('button');
+          const marked = val === 'FREE' || calledNumbers.includes(val);
+          cell.className = `bingo-cell rounded border border-slate-700 bg-slate-950 font-black text-[9px] flex items-center justify-center ${
+            val === 'FREE' ? 'marked !bg-emerald-600 text-[7px]' : marked ? 'marked' : 'text-slate-200'
+          }`;
+          cell.textContent = val === 'FREE' ? '★' : val;
+          cell.onclick = () => cell.classList.toggle('marked');
+          g.appendChild(cell);
+        });
+      });
+      renderJailedShowcase();
+    }
+
+    function renderJailedShowcase() {
+      const box = document.getElementById('jailed-cards-showcase');
+      const list = document.getElementById('jailed-cards-list');
+      document.getElementById('jailed-count-badge').textContent = jailedCardNumbers.length;
+      if (jailedCardNumbers.length === 0) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      list.innerHTML = jailedCardNumbers.map(id => `<span class="w-9 h-9 flex items-center justify-center text-[10px] font-black text-rose-200 jailed-red-ring">#${id}</span>`).join('');
+    }
+
+    function claimBingo(cardId) {
+      if (!isCardValidWin(cardId)) {
+        if (!jailedCardNumbers.includes(cardId)) jailedCardNumbers.push(cardId);
+        renderActiveCards();
+        clearInterval(gameInterval); isPlaying = false;
+        document.getElementById('btn-start-game').textContent = '▶ ጀምር';
+        let sec = 10;
+        const ov = document.getElementById('jail-overlay');
+        document.getElementById('jail-timer').textContent = `${sec}s`;
+        ov.classList.remove('hidden');
+        speakText(`${currentUser.name || 'ተጫዋች'} በትክክል ሳይዘጉ በመውጣትዎ ታስረዋል`);
+        const iv = setInterval(() => {
+          sec--; document.getElementById('jail-timer').textContent = `${sec}s`;
+          if (sec <= 0) { clearInterval(iv); ov.classList.add('hidden'); }
+        }, 1000);
+        return;
+      }
+      autoSplitAndAnnounceWinners([cardId]);
+    }
+
+    function autoSplitAndAnnounceWinners(winningCards) {
+      clearInterval(gameInterval); isPlaying = false;
+      document.getElementById('btn-start-game').textContent = '▶ ጀምር';
+
+      const totalPool = updateRealDerash();
+      const shareEach = totalPool / winningCards.length;
+      balance += shareEach;
+      persistUserState();
+      refreshWalletUI();
+
+      const winnerName = currentUser.name || 'ተጫዋች';
+      const cardListText = winningCards.map(id => `#${id}`).join(', ');
+      const msg = `${winnerName} በካርቴላ ${cardListText} ዘግተዋል!`;
+      document.getElementById('winner-announcement-text').textContent = msg;
+      document.getElementById('winner-payout-text').textContent = `ትክክለኛ ደራሽ ክፍፍል: ${shareEach.toFixed(2)} ብር`;
+      document.getElementById('winner-modal').classList.remove('hidden');
+
+      const insp = document.getElementById('public-winner-inspector');
+      insp.classList.remove('hidden');
+      const m = generateCardMatrix(winningCards[0]);
+      document.getElementById('inspector-card-preview').innerHTML = `
+        <div class="font-bold text-emerald-300 mb-1">አሸናፊ: ${winnerName} • ካርቴላ ${cardListText}</div>
+        <div class="grid grid-cols-5 gap-1 text-[10px] font-black text-center">
+          ${m.flat().map(v => `<div class="py-1 rounded ${v === 'FREE' || calledNumbers.includes(v) ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-400'}">${v === 'FREE' ? '★' : v}</div>`).join('')}
+        </div>
+      `;
+
+      playApplauseSound();
+      speakText(`${msg} የሚደርሰው ${shareEach.toFixed(0)} ብር ወዲያው ተሰጥቷል!`);
+    }
+
+    function closeWinnerModal() { document.getElementById('winner-modal').classList.add('hidden'); }
+
+    function getLetter(n) {
+      if (n <= 15) return 'B'; if (n <= 30) return 'I'; if (n <= 45) return 'N'; if (n <= 60) return 'G'; return 'O';
+    }
+    function toggleGame() {
+      if (isPlaying) { clearInterval(gameInterval); isPlaying = false; document.getElementById('btn-start-game').textContent = '▶ ቀጥል'; }
+      else { isPlaying = true; document.getElementById('btn-start-game').textContent = '⏸ አቁም'; callNextNumber(); gameInterval = setInterval(callNextNumber, callSpeedMs); }
+    }
+    function callNextNumber() {
+      if (calledNumbers.length >= 75) { clearInterval(gameInterval); isPlaying = false; return; }
+      let num;
+      do { num = Math.floor(Math.random() * 75) + 1; } while (calledNumbers.includes(num));
+      calledNumbers.push(num);
+      const letter = getLetter(num);
+      const phrase = formatCallPhrase(letter, num);
+
+      document.getElementById('ball-letter').textContent = letter;
+      document.getElementById('ball-number').textContent = num;
+      document.getElementById('spoken-phrase-display').textContent = phrase;
+      document.getElementById('call-count').textContent = calledNumbers.length;
+      document.getElementById('recent-balls').innerHTML = calledNumbers.slice(-6).reverse().map(n =>
+        `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-amber-300">${getLetter(n)}-${n}</span>`
+      ).join('');
+
+      speakText(phrase);
+      renderActiveCards();
+
+      const validWins = selectedCardNumbers.filter(id => isCardValidWin(id));
+      if (validWins.length > 0) autoSplitAndAnnounceWinners(validWins);
+    }
+    function resetRound() {
+      clearInterval(gameInterval); isPlaying = false;
+      calledNumbers = []; jailedCardNumbers = [];
+      document.getElementById('public-winner-inspector').classList.add('hidden');
+      document.getElementById('btn-start-game').textContent = '▶ ጀምር';
+      document.getElementById('ball-letter').textContent = '-';
+      document.getElementById('ball-number').textContent = '--';
+      document.getElementById('spoken-phrase-display').textContent = 'ጥሪ ይጠበቃል...';
+      document.getElementById('call-count').textContent = '0';
+      document.getElementById('recent-balls').innerHTML = '<span class="text-slate-500 text-[10px]">ምንም አልተጠራም</span>';
+      renderActiveCards();
+      updateRealDerash();
+    }
+
+    function refreshWalletUI() {
+      document.getElementById('wallet-balance').textContent = balance.toFixed(2);
+      document.getElementById('wallet-main-display').textContent = `${balance.toFixed(2)} ETB`;
+    }
+    function depositWith100to10(amount) {
+      const bonus = Math.floor(amount / 100) * 10;
+      balance += amount + bonus;
+      persistUserState();
+      refreshWalletUI();
+      alert(`+${amount.toFixed(2)} ብር ገብቷል + ${bonus.toFixed(2)} ብር ቦነስ (100/10)!`);
+    }
+    function instantVerifyDeposit() {
+      const amt = parseFloat(document.getElementById('instant-deposit-amount').value);
+      if (!amt || amt <= 0) return alert('ትክክለኛ የብር መጠን ያስገቡ!');
+      const bonus = Math.floor(amt / 100) * 10;
+      balance += amt + bonus;
+      persistUserState();
+      refreshWalletUI();
+      document.getElementById('instant-deposit-amount').value = '';
+      alert(`+${amt.toFixed(2)} ብር ገብቷል + ${bonus.toFixed(2)} ብር ቦነስ!`);
+    }
+    function withdrawMoney() {
+      if (balance < 100) return alert('በቂ ሂሳብ የለም!');
+      balance -= 100;
+      persistUserState();
+      refreshWalletUI();
+    }
+
+    function postComment() {
+      const inp = document.getElementById('comment-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const item = document.createElement('div');
+      item.className = 'bg-slate-950 border border-slate-800 rounded-xl px-3 py-2';
+      item.innerHTML = `<span class="font-black text-amber-300">${currentUser.name || 'ደንበኛ'}:</span> <span class="text-slate-200">${txt}</span>`;
+      document.getElementById('comments-feed').prepend(item);
+      inp.value = '';
+    }
+
+    function switchTab(tab) {
+      ['home', 'cards', 'wallet', 'rank', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        document.getElementById(`nav-${t}`).classList.remove('text-amber-400');
+      });
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.getElementById(`nav-${tab}`).classList.add('text-amber-400');
+    }
+
+    const topPlayers = [
+      { name: 'Jack', cards: '1,285' }, { name: 'Getachew', cards: '1,180' },
+      { name: 'Wolde', cards: '1,054' }, { name: 'King', cards: '966' }, { name: 'Tafese', cards: '884' }
+    ];
+    document.getElementById('rank-list').innerHTML = topPlayers.map((p, i) => `
+      <div class="flex justify-between items-center bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 font-black flex items-center justify-center">${i + 1}</span>
+          <span class="font-bold text-white">${p.name}</span>
+        </div>
+        <span class="text-emerald-400 font-black">${p.cards} Cards</span>
+      </div>
+    `).join('');
+
+    refreshWalletUI();
+    updateCutUI();
+    render1to50Picker();
+    renderActiveCards();
+  </script>
+</body>
+</html>
