@@ -3,121 +3,291 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shire Bingo</title>
+  <title>Shire Bingo — ሽሬ ቢንጎ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1b2742;
+      --border: #2a3b5f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 16px;
-      background: #0d1321;
-      color: #f4f6fb;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
     }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: #162033;
-      padding: 12px 14px;
+      flex-wrap: wrap;
+      background: var(--card);
+      padding: 12px;
       border-radius: 14px;
-      border: 1px solid #263552;
+      border: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: #f59e0b; color: #111; font-weight: 800;
-      display: grid; place-items: center;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--accent); color: #111827; font-weight: 900;
+      display: grid; place-items: center; font-size: 16px;
     }
-    .actions { display: flex; align-items: center; gap: 8px; }
+    .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .btn {
-      border: none; border-radius: 10px; padding: 8px 12px;
-      font-weight: 700; cursor: pointer; background: #243452; color: #fff;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+      font-weight: 700; cursor: pointer; background: var(--card-2); color: var(--text);
+      font-size: 13px;
     }
-    .btn-primary { background: #10b981; color: #062016; }
-    .btn-warn { background: #f59e0b; color: #1a1204; }
-    .card {
-      margin-top: 14px;
-      background: #162033;
-      padding: 16px;
-      border-radius: 14px;
-      border: 1px solid #263552;
-    }
-    .status-row {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 14px;
-    }
+    .btn-green { background: var(--green); color: #052e16; border: none; }
+    .btn-warn { background: var(--accent); color: #1f1300; border: none; }
+    .btn-blue { background: var(--blue); color: #fff; border: none; }
+    .btn-red { background: var(--red); color: #fff; border: none; }
     .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: #1e2d48; color: #93c5fd;
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: #172554; color: #93c5fd; border: 1px solid #1d4ed8;
     }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 12px;
+    }
+    .tab-btn {
+      padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 700; font-size: 12px;
+      cursor: pointer; text-align: center;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #111827; border-color: var(--accent);
+    }
+    .panel { display: none; margin-top: 12px; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-title { font-weight: 800; font-size: 15px; margin-bottom: 10px; }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 13px;
+    }
+    .caller-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card-2); padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .called-num {
+      font-size: 32px; font-weight: 900; color: var(--accent); min-width: 74px; text-align: center;
+      background: var(--bg); padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .called-history {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 86px; overflow-y: auto;
+    }
+    .num-pill {
+      padding: 4px 8px; border-radius: 8px; background: var(--bg);
+      border: 1px solid var(--border); font-size: 12px; font-weight: 700;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px;
+    }
+    .cartela-list {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;
+    }
+    .cartela-btn {
+      padding: 9px 4px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .cartela-btn.selected { background: var(--green); color: #052e16; border-color: var(--green); }
+    .cartela-btn.taken { background: #3f1d1d; color: #fca5a5; border-color: #7f1d1d; cursor: not-allowed; }
+    .board {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px;
+    }
+    .cell {
+      padding: 10px 4px; text-align: center; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border); font-weight: 800; font-size: 13px;
+      cursor: pointer;
+    }
+    .cell.marked { background: var(--accent); color: #111827; }
+    .cell.free { background: #1e3a8a; color: #fff; }
+    .msg { margin-top: 8px; font-size: 13px; color: #34d399; min-height: 18px; }
+    .msg.err { color: #f87171; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      display: none; align-items: center; justify-content: center; padding: 16px;
-      z-index: 999;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 420px; background: #162033;
-      border: 1px solid #33486e; border-radius: 16px; padding: 18px;
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
     }
-    label { display: block; font-size: 13px; margin-top: 12px; margin-bottom: 6px; color: #cbd5e1; }
-    input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid #33486e; background: #0d1321; color: #fff; font-size: 14px;
-    }
-    .modal-actions {
-      display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;
-    }
-    .msg { margin-top: 10px; font-size: 13px; color: #34d399; min-height: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   </style>
 </head>
 <body>
 
+  <!-- ከላይ ያለ የመተግበሪያ አሞሌ -->
   <div class="topbar">
     <div class="brand">
       <div class="logo">SB</div>
       <div>
-        <div style="font-weight:800;">Shire Bingo</div>
-        <div style="font-size:12px;color:#94a3b8;">ደንበኛ • ንቁ</div>
+        <div style="font-weight:900;">Shire Bingo</div>
+        <div style="font-size:12px;color:var(--muted);" id="playerSubLabel">ደንበኛ • ንቁ</div>
       </div>
     </div>
 
     <div class="actions">
-      <select id="langSelect" class="btn">
-        <option value="am">አማርኛ</option>
-        <option value="ti">ትግረኛ</option>
-        <option value="om">ኦሮሞኛ</option>
-        <option value="en">English</option>
+      <select id="langSelect" class="btn" title="ቋንቋ">
+        <option value="am-ET">አማርኛ</option>
+        <option value="ti-ET">ትግረኛ</option>
+        <option value="om-ET">ኦሮሞኛ</option>
+        <option value="en-US">English</option>
+        <option value="ar-SA">العربية</option>
+        <option value="so-SO">Soomaali</option>
       </select>
       <button id="rulesBtn" class="btn" type="button">ሕግ</button>
-      <!-- የሚሰራ የቅንብር አዝራር -->
-      <button id="settingsBtn" class="btn" type="button" title="ቅንብር">⚙️</button>
+      <button id="settingsBtn" class="btn" type="button" title="የባለቤት ቅንብር">⚙️</button>
       <span class="badge" id="balanceBadge">ሂሳብ 10.00</span>
     </div>
   </div>
 
-  <div class="card">
-    <div style="font-weight:700; font-size:16px;">የቀጥታ ዳታቤዝ ሁኔታ</div>
-    <div class="status-row">
-      <span>Database URL:</span>
-      <span class="badge" id="activeDbLabel"></span>
+  <!-- ዋና 4 ትሮች -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="playTab" type="button">ጨዋታ & ጥሪ</button>
+    <button class="tab-btn" data-tab="cartelaTab" type="button">ካርቴላ (1–5000)</button>
+    <button class="tab-btn" data-tab="accountTab" type="button">መለያ & ክፍያ</button>
+    <button class="tab-btn" data-tab="syncTab" type="button">ዳታቤዝ</button>
+  </div>
+
+  <!-- 1) የጨዋታ እና ቀጥታ ጥሪ ትር -->
+  <div id="playTab" class="panel active">
+    <div class="card">
+      <div class="row" style="margin-top:0;">
+        <span class="badge" id="modeBadge">ሞድ፡ 1-Line</span>
+        <span class="badge" id="gameStatusBadge">ሁኔታ፡ ዝግጁ</span>
+      </div>
+
+      <div class="caller-box" style="margin-top:12px;">
+        <div>
+          <div style="font-size:12px;color:var(--muted);">የተጠራ ቁጥር</div>
+          <div style="font-size:13px;margin-top:4px;" id="calledWordLabel">ቁጥር አልተጠራም</div>
+        </div>
+        <div class="called-num" id="currentNumBox">--</div>
+      </div>
+
+      <div class="row">
+        <button id="callNextBtn" class="btn btn-warn" type="button">ቁጥር ጥራ (Call)</button>
+        <button id="autoCallBtn" class="btn btn-blue" type="button">አውቶ ጥሪ፡ ጠፍቷል</button>
+        <button id="resetRoundBtn" class="btn btn-red" type="button">አዲስ ዙር</button>
+        <button id="bingoBtn" class="btn btn-green" type="button">BINGO!</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--muted);margin-top:12px;">የተጠሩ ቁጥሮች ታሪክ፦</div>
+      <div class="called-history" id="historyBox"></div>
+
+      <div style="font-size:13px;font-weight:700;margin-top:14px;" id="activeCardTitle">የተመረጠ ካርቴላ፡ #1</div>
+      <div class="board" id="bingoBoard"></div>
+      <div class="msg" id="gameMsg"></div>
     </div>
-    <div class="status-row">
-      <span>የግንኙነት ሙከራ:</span>
-      <button id="testSyncBtn" class="btn btn-primary" type="button">ዳታቤዝ ሞክር (Test Sync)</button>
+  </div>
+
+  <!-- 2) የካርቴላ ምርጫ እና የቦነስ ትር -->
+  <div id="cartelaTab" class="panel">
+    <div class="card">
+      <div class="card-title">ካርቴላ ይምረጡ (1 – 5,000)</div>
+      <div class="row">
+        <input id="cartelaSearchInput" type="number" min="1" max="5000" placeholder="ካርቴላ ቁጥር (1-5000)..." style="flex:1;" />
+        <button id="goCartelaBtn" class="btn btn-blue" type="button">ፈልግ</button>
+        <button id="lockCartelaBtn" class="btn btn-green" type="button">ካርቴላ አጽድቅ (Lock)</button>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <span>የመደብ ዋጋ፡ <strong id="stakeDisplay">10</strong> ብር</span>
+        <span>ቦነስ ህግ፡ <strong id="bonusRuleDisplay">3/1, 6/2, 9/3</strong></span>
+      </div>
+      <div class="row">
+        <span>የተመረጡ ካርቴላዎች ብዛት፡ <strong id="selectedCountDisplay">0</strong></span>
+        <span>የሚያገኙት ቦነስ ካርቴላ፡ <strong id="bonusCountDisplay">0</strong></span>
+      </div>
+
+      <div class="cartela-list" id="cartelaPageGrid"></div>
+
+      <div class="row" style="margin-top:12px;">
+        <button id="prevPageBtn" class="btn" type="button">◀ ቀዳሚ</button>
+        <span id="pageInfoLabel" style="font-size:12px;color:var(--muted);">ገጽ 1 / 200 (1–25)</span>
+        <button id="nextPageBtn" class="btn" type="button">ቀጣይ ▶</button>
+      </div>
+      <div class="msg" id="cartelaMsg"></div>
     </div>
-    <div class="msg" id="mainMsg"></div>
+  </div>
+
+  <!-- 3) የተጫዋች ምዝገባ፣ ሂሳብ እና ክፍያ ትር -->
+  <div id="accountTab" class="panel">
+    <div class="card">
+      <div class="card-title">የተጫዋች ምዝገባ እና መለያ</div>
+      <div class="grid-2">
+        <div>
+          <label for="phoneInput">ስልክ ቁጥር</label>
+          <input id="phoneInput" type="tel" placeholder="09..." />
+        </div>
+        <div>
+          <label for="pinCodeInput">የምስጢር ኮድ (PIN)</label>
+          <input id="pinCodeInput" type="password" placeholder="4-6 አሃዝ" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button id="registerBtn" class="btn btn-green" type="button">መዝግብ / አስቀምጥ</button>
+        <span id="regStatusText" style="font-size:12px;color:var(--muted);">አልተመዘገበም</span>
+      </div>
+      <div class="msg" id="accountMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">ሂሳብ መሙላት / የክፍያ ማረጋገጫ</div>
+      <label for="depositAmountInput">የገንዘብ መጠን (ብር)</label>
+      <input id="depositAmountInput" type="number" min="1" value="50" />
+      <label for="txRefInput">የክፍያ ማጣቀሻ / ደረሰኝ ቁጥር (TX Ref)</label>
+      <input id="txRefInput" type="text" placeholder="ምሳሌ፡ FT26344XXXX" />
+      <div class="row" style="margin-top:12px;">
+        <button id="submitDepositBtn" class="btn btn-warn" type="button">ክፍያ ላክ (ለባለቤት)</button>
+      </div>
+      <div class="msg" id="depositMsg"></div>
+    </div>
+  </div>
+
+  <!-- 4) የዳታቤዝ ግንኙነት ትር -->
+  <div id="syncTab" class="panel">
+    <div class="card">
+      <div class="card-title">የቀጥታ ዳታቤዝ ሁኔታ</div>
+      <div class="row">
+        <span>Database URL:</span>
+        <span class="badge" id="activeDbLabel"></span>
+      </div>
+      <div class="row">
+        <span>የግንኙነት ሙከራ:</span>
+        <button id="testSyncBtn" class="btn btn-green" type="button">ዳታቤዝ ሞክር (Test Sync)</button>
+      </div>
+      <div class="msg" id="mainMsg"></div>
+    </div>
   </div>
 
   <!-- 1) የባለቤት ኮድ ማስገቢያ Modal -->
   <div id="authModal" class="modal-backdrop">
     <div class="modal">
       <h3 style="margin:0 0 8px;">የባለቤት መግቢያ</h3>
-      <p style="margin:0;font-size:13px;color:#94a3b8;">የባለቤት ቅንብር ለመክፈት ኮድ ያስገቡ።</p>
+      <p style="margin:0;font-size:13px;color:var(--muted);">የባለቤት ቅንብር ለመክፈት ኮድ ያስገቡ።</p>
       <label for="ownerCodeInput">የባለቤት ኮድ</label>
       <input id="ownerCodeInput" type="password" placeholder="ኮድ ያስገቡ..." />
-      <div class="msg" id="authMsg" style="color:#f87171;"></div>
+      <div class="msg err" id="authMsg"></div>
       <div class="modal-actions">
         <button id="cancelAuthBtn" class="btn" type="button">ሰርዝ</button>
         <button id="confirmAuthBtn" class="btn btn-warn" type="button">ግባ</button>
@@ -125,20 +295,43 @@
     </div>
   </div>
 
-  <!-- 2) የባለቤት ቅንብር (Owner Settings) Modal -->
+  <!-- 2) የባለቤት ቅንብር (Owner Panel) Modal -->
   <div id="ownerModal" class="modal-backdrop">
     <div class="modal">
       <h3 style="margin:0 0 8px;">የባለቤት ቅንብር (Owner Panel)</h3>
-      <label for="dbUrlInput">Firebase Realtime Database URL</label>
-      <input id="dbUrlInput" type="text" placeholder="https://shire-bingo-default-rtdb.firebaseio.com" />
 
-      <label for="stakeInput">መነሻ መደብ (ብር)</label>
-      <input id="stakeInput" type="number" min="1" step="1" />
+      <label for="dbUrlInput">Firebase Realtime Database URL</label>
+      <input id="dbUrlInput" type="text" />
+
+      <div class="grid-2">
+        <div>
+          <label for="stakeInput">መነሻ መደብ (ብር)</label>
+          <input id="stakeInput" type="number" min="1" step="1" />
+        </div>
+        <div>
+          <label for="gameModeSelect">የጨዋታ ሞድ</label>
+          <select id="gameModeSelect">
+            <option value="1-Line">1-Line</option>
+            <option value="2-Line">2-Line</option>
+            <option value="3-Line">3-Line</option>
+            <option value="4-Line">4-Line</option>
+            <option value="Full House">Full House</option>
+            <option value="Custom Order">Custom Order</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="bonusStepInput">የቦነስ ስ텝 (ለምሳሌ 3 ማለት ለእያንዳንዱ 3 ካርቴላ 1 ቦነስ)</label>
+      <input id="bonusStepInput" type="number" min="0" max="50" />
+
+      <label for="ownerBalanceInput">የተጫዋች ሂሳብ ማስተካከያ (ብር)</label>
+      <input id="ownerBalanceInput" type="number" min="0" step="0.5" />
 
       <div class="msg" id="ownerMsg"></div>
       <div class="modal-actions">
+        <button id="publishConfigBtn" class="btn btn-blue" type="button">ወደ Firebase ስደድ</button>
         <button id="closeOwnerBtn" class="btn" type="button">ዝጋ</button>
-        <button id="saveOwnerBtn" class="btn btn-primary" type="button">አስቀምጥ (Save)</button>
+        <button id="saveOwnerBtn" class="btn btn-green" type="button">አስቀምጥ</button>
       </div>
     </div>
   </div>
@@ -151,94 +344,453 @@
 
     const OWNER_CODE = "SHIRE2026";
     const DEFAULT_DB_URL = "https://shire-bingo-default-rtdb.firebaseio.com";
+    const MAX_CARTELA = 5000;
+    const PER_PAGE = 25;
+
+    const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) || null;
+    const playerId = tgUser ? String(tgUser.id) : (localStorage.getItem("SHIRE_PLAYER_ID") || ("guest_" + Math.floor(100000 + Math.random() * 900000)));
+    localStorage.setItem("SHIRE_PLAYER_ID", playerId);
 
     const state = {
       dbUrl: localStorage.getItem("SHIRE_BINGO_DB_URL") || DEFAULT_DB_URL,
-      stake: Number(localStorage.getItem("SHIRE_BINGO_STAKE") || 10)
+      stake: Number(localStorage.getItem("SHIRE_BINGO_STAKE") || 10),
+      balance: Number(localStorage.getItem("SHIRE_BINGO_BALANCE") || 10),
+      gameMode: localStorage.getItem("SHIRE_BINGO_MODE") || "1-Line",
+      bonusStep: Number(localStorage.getItem("SHIRE_BINGO_BONUS_STEP") || 3),
+      lang: localStorage.getItem("SHIRE_BINGO_LANG") || "am-ET",
+      phone: localStorage.getItem("SHIRE_BINGO_PHONE") || "",
+      pin: localStorage.getItem("SHIRE_BINGO_PIN") || "",
+      currentPage: 1,
+      activeCartela: Number(localStorage.getItem("SHIRE_ACTIVE_CARTELA") || 1),
+      selectedCartelas: JSON.parse(localStorage.getItem("SHIRE_SELECTED_CARTELAS") || "[1]"),
+      lockedCartelas: JSON.parse(localStorage.getItem("SHIRE_LOCKED_CARTELAS") || "[]"),
+      calledNumbers: [],
+      currentNumber: null,
+      markedCells: {}
     };
 
-    const activeDbLabel = document.getElementById("activeDbLabel");
-    const balanceBadge = document.getElementById("balanceBadge");
-    const mainMsg = document.getElementById("mainMsg");
+    let autoTimer = null;
 
-    const settingsBtn = document.getElementById("settingsBtn");
-    const rulesBtn = document.getElementById("rulesBtn");
-    const testSyncBtn = document.getElementById("testSyncBtn");
-
-    const authModal = document.getElementById("authModal");
-    const ownerCodeInput = document.getElementById("ownerCodeInput");
-    const authMsg = document.getElementById("authMsg");
-    const cancelAuthBtn = document.getElementById("cancelAuthBtn");
-    const confirmAuthBtn = document.getElementById("confirmAuthBtn");
-
-    const ownerModal = document.getElementById("ownerModal");
-    const dbUrlInput = document.getElementById("dbUrlInput");
-    const stakeInput = document.getElementById("stakeInput");
-    const ownerMsg = document.getElementById("ownerMsg");
-    const closeOwnerBtn = document.getElementById("closeOwnerBtn");
-    const saveOwnerBtn = document.getElementById("saveOwnerBtn");
-
-    function renderUI() {
-      activeDbLabel.textContent = state.dbUrl;
-      balanceBadge.textContent = `ሂሳብ ${state.stake.toFixed(2)}`;
+    // ቋንቋ ድምጽ ጥሪ ማስተካከያ
+    function speakNumber(num) {
+      if (!("speechSynthesis" in window)) return;
+      const prefixes = {
+        "am-ET": `ቁጥር ${num}`,
+        "ti-ET": `ቁጽሪ ${num}`,
+        "om-ET": `Lakkoofsa ${num}`,
+        "en-US": `Number ${num}`,
+        "ar-SA": `رقم ${num}`,
+        "so-SO": `Lambar ${num}`
+      };
+      const text = prefixes[state.lang] || `Number ${num}`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = state.lang;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
     }
 
     function normalizeDbUrl(url) {
       return (url || "").trim().replace(/\/+$/, "");
     }
 
-    // የ ⚙️ አዝራር ሲነካ
-    settingsBtn.addEventListener("click", () => {
-      authMsg.textContent = "";
-      ownerCodeInput.value = "";
-      authModal.classList.add("open");
-      setTimeout(() => ownerCodeInput.focus(), 50);
-    });
-
-    cancelAuthBtn.addEventListener("click", () => {
-      authModal.classList.remove("open");
-    });
-
-    confirmAuthBtn.addEventListener("click", () => {
-      if (ownerCodeInput.value.trim() === OWNER_CODE) {
-        authModal.classList.remove("open");
-        dbUrlInput.value = state.dbUrl;
-        stakeInput.value = state.stake;
-        ownerMsg.textContent = "";
-        ownerModal.classList.add("open");
-      } else {
-        authMsg.textContent = "የተሳሳተ የባለቤት ኮድ ነው!";
+    // የካርቴላ 5x5 ቁጥሮች በተመረጠው ካርቴላ ቁጥር መሰረት ማመንጨት
+    function generateCardMatrix(cardNum) {
+      const cols = [
+        [1, 15],
+        [16, 30],
+        [31, 45],
+        [46, 60],
+        [61, 75]
+      ];
+      let seed = cardNum * 7919 + 104729;
+      function rand() {
+        seed = (seed * 48271) % 2147483647;
+        return seed / 2147483647;
       }
-    });
-
-    closeOwnerBtn.addEventListener("click", () => {
-      ownerModal.classList.remove("open");
-    });
-
-    saveOwnerBtn.addEventListener("click", () => {
-      const cleanedUrl = normalizeDbUrl(dbUrlInput.value);
-      if (!cleanedUrl.startsWith("https://") || !cleanedUrl.includes("firebaseio.com")) {
-        ownerMsg.style.color = "#f87171";
-        ownerMsg.textContent = "እባክዎ ትክክለኛ የ Firebase Database URL ያስገቡ።";
-        return;
+      const matrix = Array.from({ length: 5 }, () => Array(5).fill(0));
+      for (let c = 0; c < 5; c++) {
+        const [min, max] = cols[c];
+        const pool = [];
+        for (let n = min; n <= max; n++) pool.push(n);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        for (let r = 0; r < 5; r++) {
+          if (r === 2 && c === 2) {
+            matrix[r][c] = "FREE";
+          } else {
+            matrix[r][c] = pool[r];
+          }
+        }
       }
-      state.dbUrl = cleanedUrl;
-      state.stake = Math.max(1, Number(stakeInput.value || 10));
+      return matrix;
+    }
+
+    function computeBonusCount(selectedCount, step) {
+      if (!step || step <= 0) return 0;
+      return Math.floor(selectedCount / step);
+    }
+
+    // UI ማዘመኛ
+    const activeDbLabel = document.getElementById("activeDbLabel");
+    const balanceBadge = document.getElementById("balanceBadge");
+    const modeBadge = document.getElementById("modeBadge");
+    const stakeDisplay = document.getElementById("stakeDisplay");
+    const bonusRuleDisplay = document.getElementById("bonusRuleDisplay");
+    const selectedCountDisplay = document.getElementById("selectedCountDisplay");
+    const bonusCountDisplay = document.getElementById("bonusCountDisplay");
+    const langSelect = document.getElementById("langSelect");
+
+    function saveLocalState() {
       localStorage.setItem("SHIRE_BINGO_DB_URL", state.dbUrl);
       localStorage.setItem("SHIRE_BINGO_STAKE", String(state.stake));
-      renderUI();
-      ownerMsg.style.color = "#34d399";
-      ownerMsg.textContent = "ቅንብሩ በተሳካ ሁኔታ ተቀምጧል!";
-      setTimeout(() => ownerModal.classList.remove("open"), 700);
-    });
+      localStorage.setItem("SHIRE_BINGO_BALANCE", String(state.balance));
+      localStorage.setItem("SHIRE_BINGO_MODE", state.gameMode);
+      localStorage.setItem("SHIRE_BINGO_BONUS_STEP", String(state.bonusStep));
+      localStorage.setItem("SHIRE_BINGO_LANG", state.lang);
+      localStorage.setItem("SHIRE_BINGO_PHONE", state.phone);
+      localStorage.setItem("SHIRE_BINGO_PIN", state.pin);
+      localStorage.setItem("SHIRE_ACTIVE_CARTELA", String(state.activeCartela));
+      localStorage.setItem("SHIRE_SELECTED_CARTELAS", JSON.stringify(state.selectedCartelas));
+      localStorage.setItem("SHIRE_LOCKED_CARTELAS", JSON.stringify(state.lockedCartelas));
+    }
 
-    rulesBtn.addEventListener("click", () => {
-      mainMsg.textContent = "የጨዋታ ሕግ፡ ካርቴላ ይምረጡ፣ የሚጠሩ ቁጥሮችን ይከታተሉ፣ እና መስመር ሲሟላ ቢንጎ ይበሉ።";
-    });
+    function renderAll() {
+      activeDbLabel.textContent = state.dbUrl;
+      balanceBadge.textContent = `ሂሳብ ${state.balance.toFixed(2)}`;
+      modeBadge.textContent = `ሞድ፡ ${state.gameMode}`;
+      stakeDisplay.textContent = String(state.stake);
+      bonusRuleDisplay.textContent = state.bonusStep > 0 ? `ለእያንዳንዱ ${state.bonusStep} = +1 ቦነስ` : "የለም";
+      selectedCountDisplay.textContent = String(state.selectedCartelas.length);
+      bonusCountDisplay.textContent = String(computeBonusCount(state.selectedCartelas.length, state.bonusStep));
+      langSelect.value = state.lang;
 
-    // የ Firebase Realtime Database ግንኙነት መሞከሪያ
-    testSyncBtn.addEventListener("click", async () => {
+      if (state.phone) {
+        document.getElementById("phoneInput").value = state.phone;
+        document.getElementById("regStatusText").textContent = `ተመዝግቧል፡ ${state.phone}`;
+        document.getElementById("playerSubLabel").textContent = `${state.phone} • ንቁ`;
+      }
+
+      renderCaller();
+      renderBoard();
+      renderCartelaPage();
+    }
+
+    function renderCaller() {
+      const box = document.getElementById("currentNumBox");
+      const wordLabel = document.getElementById("calledWordLabel");
+      const hist = document.getElementById("historyBox");
+      box.textContent = state.currentNumber !== null ? String(state.currentNumber) : "--";
+      wordLabel.textContent = state.currentNumber !== null ? `የተጠራ ቁጥር፡ ${state.currentNumber}` : "ቁጥር አልተጠራም";
+      hist.innerHTML = "";
+      state.calledNumbers.forEach(n => {
+        const span = document.createElement("span");
+        span.className = "num-pill";
+        span.textContent = String(n);
+        hist.appendChild(span);
+      });
+    }
+
+    function renderBoard() {
+      document.getElementById("activeCardTitle").textContent = `የተመረጠ ካርቴላ፡ #${state.activeCartela}`;
+      const board = document.getElementById("bingoBoard");
+      board.innerHTML = "";
+      const matrix = generateCardMatrix(state.activeCartela);
+      const cardMarks = state.markedCells[state.activeCartela] || ["2-2"];
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const val = matrix[r][c];
+          const key = `${r}-${c}`;
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cell";
+          if (val === "FREE") {
+            cell.textContent = "FREE";
+            cell.classList.add("free", "marked");
+          } else {
+            cell.textContent = String(val);
+            if (cardMarks.includes(key)) cell.classList.add("marked");
+            cell.addEventListener("click", () => {
+              const idx = cardMarks.indexOf(key);
+              if (idx >= 0) cardMarks.splice(idx, 1);
+              else cardMarks.push(key);
+              state.markedCells[state.activeCartela] = cardMarks;
+              renderBoard();
+            });
+          }
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function renderCartelaPage() {
+      const grid = document.getElementById("cartelaPageGrid");
+      grid.innerHTML = "";
+      const start = (state.currentPage - 1) * PER_PAGE + 1;
+      const end = Math.min(MAX_CARTELA, start + PER_PAGE - 1);
+      const totalPages = Math.ceil(MAX_CARTELA / PER_PAGE);
+      document.getElementById("pageInfoLabel").textContent = `ገጽ ${state.currentPage} / ${totalPages} (${start}–${end})`;
+
+      for (let num = start; num <= end; num++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cartela-btn";
+        btn.textContent = String(num);
+        if (state.lockedCartelas.includes(num)) {
+          btn.classList.add("taken");
+          btn.disabled = true;
+        } else if (state.selectedCartelas.includes(num)) {
+          btn.classList.add("selected");
+        }
+
+        btn.addEventListener("click", () => {
+          state.activeCartela = num;
+          const idx = state.selectedCartelas.indexOf(num);
+          if (idx >= 0) {
+            state.selectedCartelas.splice(idx, 1);
+          } else {
+            state.selectedCartelas.push(num);
+          }
+          saveLocalState();
+          renderAll();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    // ቁጥር ጥሪ
+    async function callNextNumber() {
+      if (state.calledNumbers.length >= 75) {
+        document.getElementById("gameMsg").textContent = "ሁሉም 75 ቁጥሮች ተጠርተዋል!";
+        return;
+      }
+      const remaining = [];
+      for (let n = 1; n <= 75; n++) {
+        if (!state.calledNumbers.includes(n)) remaining.push(n);
+      }
+      const nextNum = remaining[Math.floor(Math.random() * remaining.length)];
+      state.currentNumber = nextNum;
+      state.calledNumbers.unshift(nextNum);
+      renderCaller();
+      speakNumber(nextNum);
+
       const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        await fetch(`${baseUrl}/shire_bingo/live_game.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            currentNumber: nextNum,
+            calledNumbers: state.calledNumbers,
+            mode: state.gameMode,
+            updatedAt: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+    }
+
+    document.getElementById("callNextBtn").addEventListener("click", callNextNumber);
+
+    document.getElementById("autoCallBtn").addEventListener("click", (e) => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        e.target.textContent = "አውቶ ጥሪ፡ ጠፍቷል";
+      } else {
+        callNextNumber();
+        autoTimer = setInterval(callNextNumber, 3500);
+        e.target.textContent = "አውቶ ጥሪ፡ በርቷል";
+      }
+    });
+
+    document.getElementById("resetRoundBtn").addEventListener("click", () => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById("autoCallBtn").textContent = "አውቶ ጥሪ፡ ጠፍቷል";
+      }
+      state.calledNumbers = [];
+      state.currentNumber = null;
+      state.markedCells = {};
+      renderCaller();
+      renderBoard();
+      document.getElementById("gameMsg").textContent = "አዲስ የጨዋታ ዙር ተጀምሯል።";
+    });
+
+    document.getElementById("bingoBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("gameMsg");
+      msg.textContent = `ቢንጎ ጥያቄ ተልኳል! ካርቴላ #${state.activeCartela} (ሞድ፡ ${state.gameMode})`;
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        await fetch(`${baseUrl}/shire_bingo/claims.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            playerId,
+            phone: state.phone || "guest",
+            cartela: state.activeCartela,
+            mode: state.gameMode,
+            lastCalled: state.currentNumber,
+            createdAt: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+    });
+
+    // የካርቴላ ገጽ መቀያየር እና ማጽደቅ
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      if (state.currentPage > 1) {
+        state.currentPage--;
+        renderCartelaPage();
+      }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      const totalPages = Math.ceil(MAX_CARTELA / PER_PAGE);
+      if (state.currentPage < totalPages) {
+        state.currentPage++;
+        renderCartelaPage();
+      }
+    });
+
+    document.getElementById("goCartelaBtn").addEventListener("click", () => {
+      const val = Number(document.getElementById("cartelaSearchInput").value);
+      if (!val || val < 1 || val > MAX_CARTELA) {
+        document.getElementById("cartelaMsg").textContent = "ከ 1 እስከ 5,000 ያለ ቁጥር ያስገቡ።";
+        return;
+      }
+      state.activeCartela = val;
+      state.currentPage = Math.ceil(val / PER_PAGE);
+      if (!state.selectedCartelas.includes(val) && !state.lockedCartelas.includes(val)) {
+        state.selectedCartelas.push(val);
+      }
+      saveLocalState();
+      renderAll();
+      document.getElementById("cartelaMsg").textContent = `ካርቴላ #${val} ተመርጧል።`;
+    });
+
+    document.getElementById("lockCartelaBtn").addEventListener("click", async () => {
+      const cMsg = document.getElementById("cartelaMsg");
+      const count = state.selectedCartelas.length;
+      if (count === 0) {
+        cMsg.textContent = "እባክዎ መጀመሪያ ቢያንስ አንድ ካርቴላ ይምረጡ።";
+        return;
+      }
+      const totalCost = count * state.stake;
+      if (state.balance < totalCost) {
+        cMsg.textContent = `ሂሳብ በቂ አይደለም! የሚያስፈልገው፡ ${totalCost} ብር፣ ያለዎት፡ ${state.balance.toFixed(2)} ብር።`;
+        return;
+      }
+      state.balance -= totalCost;
+      const bonus = computeBonusCount(count, state.bonusStep);
+      state.lockedCartelas = Array.from(new Set([...state.lockedCartelas, ...state.selectedCartelas]));
+      state.activeCartela = state.selectedCartelas[0];
+      const lockedNow = [...state.selectedCartelas];
+      state.selectedCartelas = [];
+      saveLocalState();
+      renderAll();
+      cMsg.textContent = `${lockedNow.length} ካርቴላዎች ተቆልፈዋል (+${bonus} ቦነስ ካርቴላ)።`;
+
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        await fetch(`${baseUrl}/shire_bingo/bookings.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            playerId,
+            phone: state.phone || "guest",
+            cartelas: lockedNow,
+            bonusCartelas: bonus,
+            stakePaid: totalCost,
+            createdAt: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+    });
+
+    // ምዝገባ እና ክፍያ
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const phone = document.getElementById("phoneInput").value.trim();
+      const pin = document.getElementById("pinCodeInput").value.trim();
+      const aMsg = document.getElementById("accountMsg");
+      if (!phone || pin.length < 4) {
+        aMsg.textContent = "ስልክ ቁጥር እና ቢያንስ 4 አሃዝ ኮድ ያስገቡ።";
+        return;
+      }
+      state.phone = phone;
+      state.pin = pin;
+      saveLocalState();
+      renderAll();
+      aMsg.textContent = "መለያዎ በስኬት ተመዝግቧል።";
+
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        await fetch(`${baseUrl}/shire_bingo/players/${encodeURIComponent(playerId)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            playerId,
+            phone,
+            balance: state.balance,
+            updatedAt: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+    });
+
+    document.getElementById("submitDepositBtn").addEventListener("click", async () => {
+      const amount = Number(document.getElementById("depositAmountInput").value);
+      const txRef = document.getElementById("txRefInput").value.trim();
+      const dMsg = document.getElementById("depositMsg");
+      if (!amount || amount <= 0 || !txRef) {
+        dMsg.textContent = "የገንዘብ መጠን እና የክፍያ ማጣቀሻ (TX Ref) ያስገቡ።";
+        return;
+      }
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        const res = await fetch(`${baseUrl}/shire_bingo/deposits.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            playerId,
+            phone: state.phone || "guest",
+            amount,
+            txRef,
+            status: "pending",
+            createdAt: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        dMsg.textContent = "የክፍያ ማረጋገጫ ጥያቄ ወደ ባለቤት ተልኳል።";
+      } catch (err) {
+        dMsg.textContent = `መላክ አልተሳካም፡ ${err.message}`;
+      }
+    });
+
+    // ትሮች፣ ሕግ፣ ቋንቋ እና Test Sync
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    langSelect.addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      saveLocalState();
+    });
+
+    document.getElementById("rulesBtn").addEventListener("click", () => {
+      document.getElementById("gameMsg").textContent = "የጨዋታ ሕግ፡ ካርቴላ (1–5000) ይምረጡ፣ የተመረጠውን ሞድ ይከታተሉ፣ እና ሲሟላ BINGO! ይበሉ።";
+    });
+
+    document.getElementById("testSyncBtn").addEventListener("click", async () => {
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      const mainMsg = document.getElementById("mainMsg");
       mainMsg.textContent = "ወደ Firebase እየተላከ ነው...";
       try {
         const res = await fetch(`${baseUrl}/shire_bingo/ping.json`, {
@@ -247,17 +799,99 @@
           body: JSON.stringify({
             status: "online",
             stake: state.stake,
+            mode: state.gameMode,
             updatedAt: new Date().toISOString()
           })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         mainMsg.textContent = "ተሳክቷል! ከ Firebase Realtime Database ጋር ተገናኝቷል።";
       } catch (err) {
-        mainMsg.textContent = `ግንኙነት አልተሳካም፡ ${err.message} (የ Test Mode ህግን ያረጋግጡ)`;
+        mainMsg.textContent = `ግንኙነት አልተሳካም፡ ${err.message}`;
       }
     });
 
-    renderUI();
+    // የባለቤት መግቢያ (`SHIRE2026`) እና ቅንብር (`⚙️`)
+    const authModal = document.getElementById("authModal");
+    const ownerModal = document.getElementById("ownerModal");
+
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      document.getElementById("authMsg").textContent = "";
+      document.getElementById("ownerCodeInput").value = "";
+      authModal.classList.add("open");
+      setTimeout(() => document.getElementById("ownerCodeInput").focus(), 50);
+    });
+
+    document.getElementById("cancelAuthBtn").addEventListener("click", () => {
+      authModal.classList.remove("open");
+    });
+
+    document.getElementById("confirmAuthBtn").addEventListener("click", () => {
+      const entered = document.getElementById("ownerCodeInput").value.trim();
+      if (entered === OWNER_CODE) {
+        authModal.classList.remove("open");
+        document.getElementById("dbUrlInput").value = state.dbUrl;
+        document.getElementById("stakeInput").value = state.stake;
+        document.getElementById("gameModeSelect").value = state.gameMode;
+        document.getElementById("bonusStepInput").value = state.bonusStep;
+        document.getElementById("ownerBalanceInput").value = state.balance;
+        document.getElementById("ownerMsg").textContent = "";
+        ownerModal.classList.add("open");
+      } else {
+        document.getElementById("authMsg").textContent = "የተሳሳተ የባለቤት ኮድ ነው!";
+      }
+    });
+
+    document.getElementById("closeOwnerBtn").addEventListener("click", () => {
+      ownerModal.classList.remove("open");
+    });
+
+    function applyOwnerSettingsFromInputs() {
+      const cleanedUrl = normalizeDbUrl(document.getElementById("dbUrlInput").value);
+      if (!cleanedUrl.startsWith("https://") || !cleanedUrl.includes("firebaseio.com")) {
+        document.getElementById("ownerMsg").textContent = "ትክክለኛ የ Firebase Database URL ያስገቡ።";
+        return false;
+      }
+      state.dbUrl = cleanedUrl;
+      state.stake = Math.max(1, Number(document.getElementById("stakeInput").value || 10));
+      state.gameMode = document.getElementById("gameModeSelect").value;
+      state.bonusStep = Math.max(0, Number(document.getElementById("bonusStepInput").value || 0));
+      state.balance = Math.max(0, Number(document.getElementById("ownerBalanceInput").value || 0));
+      saveLocalState();
+      renderAll();
+      return true;
+    }
+
+    document.getElementById("saveOwnerBtn").addEventListener("click", () => {
+      if (applyOwnerSettingsFromInputs()) {
+        document.getElementById("ownerMsg").textContent = "ቅንብሩ ተቀምጧል!";
+        setTimeout(() => ownerModal.classList.remove("open"), 600);
+      }
+    });
+
+    document.getElementById("publishConfigBtn").addEventListener("click", async () => {
+      if (!applyOwnerSettingsFromInputs()) return;
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      const oMsg = document.getElementById("ownerMsg");
+      oMsg.textContent = "ወደ Firebase እየተላከ ነው...";
+      try {
+        const res = await fetch(`${baseUrl}/shire_bingo/config.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            stake: state.stake,
+            gameMode: state.gameMode,
+            bonusStep: state.bonusStep,
+            updatedAt: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        oMsg.textContent = "የጨዋታ ቅንብር ወደ Firebase ተልኳል!";
+      } catch (err) {
+        oMsg.textContent = `መላክ አልተሳካም፡ ${err.message}`;
+      }
+    });
+
+    renderAll();
   </script>
 </body>
 </html>
