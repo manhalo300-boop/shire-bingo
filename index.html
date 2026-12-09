@@ -113,7 +113,6 @@
       background: radial-gradient(circle at 30% 30%, #fde68a, var(--accent));
       border: 3px solid #fff; flex-shrink: 0;
     }
-    /* የ 1-75 ሰሌዳ ቦታ አጥብቦ እና የተመረጡ ካርቴላዎች ፊት ለፊት ሳይደራረቡ ጎን ለጎን መደርደር */
     .live-layout {
       display: grid;
       grid-template-columns: 0.72fr 1.28fr;
@@ -150,16 +149,21 @@
     }
     .cards-side-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-top: 4px;
+    }
+    .cards-side-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .cards-side-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cards-side-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 520px) {
+      .cards-side-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
     }
     .mini-card-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 6px;
-      position: relative;
+      padding: 5px;
     }
     .mini-card-box.active-card {
       border-color: var(--accent);
@@ -169,9 +173,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10px;
+      gap: 2px;
+      font-size: 9.5px;
       font-weight: 900;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       color: var(--accent);
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -191,15 +196,15 @@
     .cartela-btn.taken { background: #3f1d1d; color: #fca5a5; border-color: #7f1d1d; cursor: not-allowed; }
     .board-header {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; text-align: center;
-      font-weight: 900; color: var(--accent); font-size: 9px; margin-bottom: 2px;
+      font-weight: 900; color: var(--accent); font-size: 8.5px; margin-bottom: 2px;
     }
     .board {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
     }
     .cell {
-      padding: 6px 1px; text-align: center; border-radius: 5px;
+      padding: 5px 1px; text-align: center; border-radius: 5px;
       background: var(--card-2); border: 1px solid #2a3950;
-      color: var(--text); font-weight: 800; font-size: 10px; cursor: pointer;
+      color: var(--text); font-weight: 800; font-size: 9px; cursor: pointer;
     }
     .cell.called-hit {
       border-color: var(--green);
@@ -219,27 +224,56 @@
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px; margin-top: 8px; font-size: 12px;
     }
-    .color-row { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+    .color-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .color-dot {
-      width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff; cursor: pointer;
+      width: 22px; height: 22px; border-radius: 999px; border: 2px solid #fff; cursor: pointer;
     }
     .history-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
     .hist-item {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 8px 10px; font-size: 12px;
     }
-    .winner-banner {
+    /* የዘጋውን አሸናፊ ካርቴላ እንደ ምስሉ የሚያሳይ Overlay Card */
+    .win-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 20, 0.88);
       display: none;
-      margin-top: 10px;
-      background: linear-gradient(135deg, #064e3b, #1e293b);
-      border: 2px solid var(--green);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1200;
     }
-    .winner-banner.show { display: block; }
-    .winner-title {
-      font-size: 22px; font-weight: 900; color: #fde68a; letter-spacing: 1px;
+    .win-modal-backdrop.open { display: flex; }
+    .win-showcase-card {
+      width: 100%;
+      max-width: 360px;
+      background: #131c31;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+    .win-crown { font-size: 38px; line-height: 1.1; }
+    .win-big-title {
+      font-size: 28px; font-weight: 900; color: var(--accent); margin-top: 4px;
+    }
+    .win-role-pill {
+      display: inline-block; margin-top: 8px; padding: 4px 14px;
+      border-radius: 999px; background: #6d28d9; color: #fff;
+      font-size: 11px; font-weight: 800;
+    }
+    .win-phone { font-size: 18px; font-weight: 900; margin-top: 8px; letter-spacing: 0.5px; }
+    .win-card-num { font-size: 13px; color: var(--muted); margin-top: 2px; font-weight: 700; }
+    .win-prize { font-size: 20px; font-weight: 900; color: var(--accent); margin-top: 4px; }
+    .win-board-wrap {
+      margin: 12px auto 0; max-width: 240px;
+      background: #0b1120; padding: 8px; border-radius: 12px; border: 1px solid #263449;
+    }
+    .win-next-bar {
+      margin-top: 14px; background: #1e293b; border: 1px solid #334155;
+      border-radius: 12px; padding: 10px; font-size: 13px; font-weight: 800; color: #e2e8f0;
     }
     .msg { margin-top: 8px; font-size: 12px; color: #34d399; min-height: 18px; font-weight: 600; }
     .msg.err { color: #f87171; }
@@ -327,7 +361,7 @@
 
       <div class="caller-box">
         <div>
-          <div style="font-size:12px;color:var(--muted);">የአሁን ጥሪ</div>
+          <div style="font-size:12px;color:var(--muted);">የአሁን ጥሪ (ረጋ ብሎ ይጠራል)</div>
           <div style="font-size:14px;font-weight:800;margin-top:2px;" id="calledWordLabel">ቁጥር አልተጠራም</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="gameStatusLabel">ሁኔታ፡ ዝግጁ</div>
         </div>
@@ -341,9 +375,15 @@
         <button id="resetRoundBtn" class="btn btn-red" type="button">አዲስ ዙር</button>
       </div>
 
-      <div class="row" style="margin-top:6px;">
-        <span style="font-size:11px;color:var(--muted);">የማድመቂያ ቀለም፦</span>
-        <div class="color-row" style="margin-top:0;">
+      <div class="row" style="margin-top:8px;">
+        <div class="color-row">
+          <span style="font-size:11px;color:var(--muted);">ረድፍ (አምድ)፦</span>
+          <button type="button" class="btn btn-sm col-layout-btn" data-cols="2">2 ረድፍ</button>
+          <button type="button" class="btn btn-sm btn-blue col-layout-btn" data-cols="3">3 ረድፍ</button>
+          <button type="button" class="btn btn-sm col-layout-btn" data-cols="4">4 ረድፍ</button>
+        </div>
+        <div class="color-row">
+          <span style="font-size:11px;color:var(--muted);">ቀለም፦</span>
           <button type="button" class="color-dot" data-color="#f59e0b" style="background:#f59e0b;"></button>
           <button type="button" class="color-dot" data-color="#10b981" style="background:#10b981;"></button>
           <button type="button" class="color-dot" data-color="#3b82f6" style="background:#3b82f6;"></button>
@@ -352,12 +392,6 @@
         </div>
       </div>
 
-      <div id="winnerBanner" class="winner-banner">
-        <div class="winner-title">🎉 BINGO! WINNER 🎉</div>
-        <div id="winnerDetailsText" style="margin-top:6px;font-size:12px;font-weight:700;"></div>
-      </div>
-
-      <!-- የጠበበ 1-75 ሰሌዳ እና ፊት ለፊት ሳይደራረቡ ጎን ለጎን የተደረደሩ ካርቴላዎች -->
       <div class="live-layout">
         <div class="compact-pane">
           <div style="font-size:9px;font-weight:800;color:var(--muted);margin-bottom:2px;text-align:center;">1–75 ሰሌዳ</div>
@@ -368,8 +402,8 @@
         </div>
 
         <div class="compact-pane">
-          <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">የተመረጡ / የታሰሩ ካርቴላዎች</div>
-          <div class="cards-side-grid" id="cardsSideGrid"></div>
+          <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">የተያዙ ካርቴላዎች</div>
+          <div class="cards-side-grid cols-3" id="cardsSideGrid"></div>
         </div>
       </div>
 
@@ -517,6 +551,27 @@
     </div>
   </div>
 
+  <!-- የዘጋውን አሸናፊ ካርቴላ የሚያሳይ የቢንጎ ካርድ (Winner Showcase) -->
+  <div id="winShowcaseModal" class="win-modal-backdrop">
+    <div class="win-showcase-card">
+      <div class="win-crown">👑</div>
+      <div class="win-big-title">ቢንጎ!</div>
+      <div class="win-role-pill">አሸናፊ</div>
+      <div class="win-phone" id="winShowcasePhone">094****984</div>
+      <div class="win-card-num" id="winShowcaseCardNum">ካርቴላ #264</div>
+      <div class="win-prize" id="winShowcasePrize">360.00 ETB</div>
+
+      <div class="win-board-wrap">
+        <div class="board-header">
+          <div>B</div><div>I</div><div>N</div><div>G</div><div>O</div>
+        </div>
+        <div class="board" id="winShowcaseBoard"></div>
+      </div>
+
+      <div class="win-next-bar" id="winNextCountdownText">አዲስ ጨዋታ በ 8 ሰከንድ ይጀምራል...</div>
+    </div>
+  </div>
+
   <!-- የታችኛው ፈጣን ናቪጌሽን -->
   <div class="bottom-nav">
     <button class="nav-item active" data-tab="playTab" type="button">🎮 ጨዋታ</button>
@@ -618,6 +673,7 @@
     const DEFAULT_DB_URL = "https://shire-bingo-default-rtdb.firebaseio.com";
     const MAX_CARTELA = 5000;
     const PER_PAGE = 25;
+    const CALM_CALL_DELAY_MS = 1800;
 
     const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) || null;
     const playerId = tgUser ? String(tgUser.id) : (localStorage.getItem("SHIRE_PLAYER_ID") || ("guest_" + Math.floor(100000 + Math.random() * 900000)));
@@ -632,6 +688,7 @@
       bonusStep: Number(localStorage.getItem("SHIRE_BINGO_BONUS_STEP") || 3),
       gameStatus: localStorage.getItem("SHIRE_BINGO_GAME_STATUS") || "open",
       soundEnabled: localStorage.getItem("SHIRE_BINGO_SOUND") !== "false",
+      cardCols: Number(localStorage.getItem("SHIRE_BINGO_CARD_COLS") || 3),
       markColor: localStorage.getItem("SHIRE_BINGO_MARK_COLOR") || "#f59e0b",
       lang: localStorage.getItem("SHIRE_BINGO_LANG") || "am-ET",
       phone: localStorage.getItem("SHIRE_BINGO_PHONE") || "",
@@ -650,7 +707,16 @@
     };
 
     let autoTimer = null;
+    let countdownTimer = null;
     let audioCtx = null;
+
+    function maskPhone(phoneStr) {
+      const clean = (phoneStr || "").trim();
+      if (clean.length >= 6) {
+        return `${clean.slice(0, 3)}****${clean.slice(-3)}`;
+      }
+      return "094****984";
+    }
 
     function playTuTuSound(isWin = false) {
       if (!state.soundEnabled) return;
@@ -788,6 +854,7 @@
       localStorage.setItem("SHIRE_BINGO_BONUS_STEP", String(state.bonusStep));
       localStorage.setItem("SHIRE_BINGO_GAME_STATUS", state.gameStatus);
       localStorage.setItem("SHIRE_BINGO_SOUND", String(state.soundEnabled));
+      localStorage.setItem("SHIRE_BINGO_CARD_COLS", String(state.cardCols));
       localStorage.setItem("SHIRE_BINGO_MARK_COLOR", state.markColor);
       localStorage.setItem("SHIRE_BINGO_LANG", state.lang);
       localStorage.setItem("SHIRE_BINGO_PHONE", state.phone);
@@ -824,6 +891,15 @@
       }
     }
 
+    function renderColumnButtons() {
+      document.querySelectorAll(".col-layout-btn").forEach(b => {
+        const c = Number(b.dataset.cols);
+        b.className = c === state.cardCols ? "btn btn-sm btn-blue col-layout-btn" : "btn btn-sm col-layout-btn";
+      });
+      const grid = document.getElementById("cardsSideGrid");
+      grid.className = `cards-side-grid cols-${state.cardCols}`;
+    }
+
     function renderAll() {
       document.documentElement.style.setProperty("--mark-color", state.markColor);
       const totalPlayersCount = Math.max(1, getAllTakenCartelas().size + state.selectedCartelas.length);
@@ -839,7 +915,7 @@
       document.getElementById("prizeStat").textContent = prizePool;
       document.getElementById("ballsStat").textContent = `${state.calledNumbers.length}/75`;
       document.getElementById("gameStatusLabel").textContent =
-        state.gameStatus === "closed" ? "ሁኔታ፡ ተዘግቷል (Auto-Play)" :
+        state.gameStatus === "closed" ? "ሁኔታ፡ ተዘግቷል (ረጋ ብሎ ይጫወታል)" :
         state.gameStatus === "paused" ? "ሁኔታ፡ ተቋርጧል (Paused)" : "ሁኔታ፡ ዝግጁ / ክፍት";
 
       document.getElementById("stakeDisplay").textContent = String(state.stake);
@@ -855,6 +931,7 @@
       }
 
       renderSoundButton();
+      renderColumnButtons();
       renderCaller();
       renderMasterBoard();
       renderCardsSideBySide();
@@ -899,9 +976,9 @@
       }
     }
 
-    // የተመረጡትን/የታሰሩትን ካርቴላዎች ሳይደራረቡ ጎን ለጎን መደርደር እና እያንዳንዱን ማጣራት
     function renderCardsSideBySide() {
       const container = document.getElementById("cardsSideGrid");
+      container.className = `cards-side-grid cols-${state.cardCols}`;
       const list = Array.from(new Set([...state.lockedCartelas, ...state.selectedCartelas, state.activeCartela]));
       container.innerHTML = "";
 
@@ -915,8 +992,8 @@
         const hdr = document.createElement("div");
         hdr.className = "mini-card-hdr";
         hdr.innerHTML = `
-          <span>#${cardNum} ${isLocked ? "🔒" : ""}</span>
-          <button type="button" class="btn btn-sm btn-green mini-bingo-btn" ${isClaimed ? "disabled" : ""}>${isClaimed ? "ተጠቅሟል" : "BINGO"}</button>
+          <span>#${cardNum}${isLocked ? "🔒" : ""}</span>
+          <button type="button" class="btn btn-sm btn-green mini-bingo-btn" ${isClaimed ? "disabled" : ""}>${isClaimed ? "ተዘግቷል" : "BINGO"}</button>
         `;
         box.appendChild(hdr);
 
@@ -991,10 +1068,56 @@
       });
     }
 
-    // የዘጋውን ካርቴላ በትክክል ማጣራት (የታሰረ ካርቴላ አንድ ጊዜ ብቻ ይበላል)
+    // የዘጋውን ካርቴላ እንደ ምስሉ ካርድ በማሳየት በ 8 ሰከንድ አዲስ ጨዋታ መጀመር
+    function openWinnerShowcase(cardNum, prizeAmount) {
+      const modal = document.getElementById("winShowcaseModal");
+      document.getElementById("winShowcasePhone").textContent = maskPhone(state.phone);
+      document.getElementById("winShowcaseCardNum").textContent = `ካርቴላ #${cardNum}`;
+      document.getElementById("winShowcasePrize").textContent = `${prizeAmount.toFixed(2)} ETB`;
+
+      const boardEl = document.getElementById("winShowcaseBoard");
+      boardEl.innerHTML = "";
+      const matrix = generateCardMatrix(cardNum);
+      const cardMarks = state.markedCells[cardNum] || ["2-2"];
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const val = matrix[r][c];
+          const key = `${r}-${c}`;
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (val === "FREE") {
+            cell.textContent = "★";
+            cell.classList.add("free", "marked");
+          } else {
+            cell.textContent = String(val);
+            if (cardMarks.includes(key)) cell.classList.add("marked");
+          }
+          boardEl.appendChild(cell);
+        }
+      }
+
+      modal.classList.add("open");
+      if (countdownTimer) clearInterval(countdownTimer);
+
+      let secLeft = 8;
+      document.getElementById("winNextCountdownText").textContent = `አዲስ ጨዋታ በ ${secLeft} ሰከንድ ይጀምራል...`;
+
+      countdownTimer = setInterval(async () => {
+        secLeft--;
+        if (secLeft > 0) {
+          document.getElementById("winNextCountdownText").textContent = `አዲስ ጨዋታ በ ${secLeft} ሰከንድ ይጀምራል...`;
+        } else {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          modal.classList.remove("open");
+          await startFreshRound(true);
+        }
+      }, 1000);
+    }
+
     async function evaluateCardBingo(cardNum, isAutoClosed = false) {
       const msg = document.getElementById("gameMsg");
-      const banner = document.getElementById("winnerBanner");
 
       if (state.claimedCartelas.includes(cardNum)) {
         msg.classList.add("err");
@@ -1008,11 +1131,16 @@
 
       if (!result.won) {
         if (!isAutoClosed) {
-          banner.classList.remove("show");
           msg.classList.add("err");
           msg.textContent = `ካርቴላ #${cardNum} ገና አልተሟላም! (ሞድ፡ ${state.gameMode}፣ የተሟላ መስመር፡ ${result.completedLines})።`;
         }
         return false;
+      }
+
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById("autoCallBtn").textContent = "አውቶ ጥሪ፡ ጠፍቷል";
       }
 
       state.claimedCartelas.push(cardNum);
@@ -1024,9 +1152,6 @@
 
       msg.classList.remove("err");
       msg.textContent = `ድል! ካርቴላ #${cardNum} (${state.gameMode}) ቢንጎ አለ! +${prizeAmount.toFixed(2)} ETB ወደ MAIN WALLET ገብቷል።`;
-      document.getElementById("winnerDetailsText").textContent =
-        `ተጫዋች፡ ${state.phone || playerId} • አሸናፊ ካርቴላ፡ #${cardNum} • ሞድ፡ ${state.gameMode} • ሽልማት፡ ${prizeAmount.toFixed(2)} ETB`;
-      banner.classList.add("show");
 
       pushGameHistory({
         title: `🎉 BINGO ድል (+${prizeAmount.toFixed(2)} ETB)`,
@@ -1052,10 +1177,12 @@
           })
         });
       } catch (_) {}
+
+      openWinnerShowcase(cardNum, prizeAmount);
       return true;
     }
 
-    // ጨዋታ ራሱ ሲዘጋ የታሰሩትን ካርቴላዎች በራሱ ያጫውታል እና ሲዘጋ ያጣራል
+    // ረጋ ብሎ እየጠራ የታሰሩትን ካርቴላዎች ያጫውታል እና ሲዘጋ ያጣራል
     async function runAutoCloseAndPlay() {
       state.gameStatus = "closed";
       if (!state.lockedCartelas.length && state.selectedCartelas.length) {
@@ -1069,11 +1196,11 @@
       const cardsToPlay = state.lockedCartelas.length ? [...state.lockedCartelas] : [state.activeCartela];
       const msg = document.getElementById("gameMsg");
       msg.classList.remove("err");
-      msg.textContent = `ጨዋታው ተዘግቷል! የታሰሩ ${cardsToPlay.length} ካርቴላዎች በራሱ እየተጫወቱ ነው...`;
+      msg.textContent = `ጨዋታው ተዘግቷል! ረጋ ብሎ እየተጫወተ ነው (${cardsToPlay.length} ካርቴላ)...`;
 
       let foundWinner = false;
-      for (let step = 0; step < 35 && !foundWinner; step++) {
-        if (state.calledNumbers.length >= 75) break;
+      for (let step = 0; step < 50 && !foundWinner; step++) {
+        if (state.calledNumbers.length >= 75 || state.gameStatus !== "closed") break;
         await callNextNumber();
         for (const cNum of cardsToPlay) {
           const won = await evaluateCardBingo(cNum, true);
@@ -1082,12 +1209,73 @@
             break;
           }
         }
-        await new Promise(r => setTimeout(r, 450));
+        if (!foundWinner) {
+          await new Promise(r => setTimeout(r, CALM_CALL_DELAY_MS));
+        }
       }
 
-      if (!foundWinner) {
+      if (!foundWinner && state.gameStatus === "closed") {
         msg.textContent = `የማጣራት ዙር ተጠናቋል (የተዘጉ ካርቴላዎች፡ ${cardsToPlay.map(n => "#" + n).join(", ")})።`;
       }
+    }
+
+    async function startFreshRound(keepLockedCards = false) {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById("autoCallBtn").textContent = "አውቶ ጥሪ፡ ጠፍቷል";
+      }
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      document.getElementById("winShowcaseModal").classList.remove("open");
+
+      if (state.calledNumbers.length > 0) {
+        pushGameHistory({
+          title: "የጨዋታ ዙር ተጠናቋል",
+          cartela: state.activeCartela,
+          mode: state.gameMode,
+          detail: `${state.calledNumbers.length} ቁጥሮች ተጠርተዋል`
+        });
+      }
+
+      state.calledNumbers = [];
+      state.currentNumber = null;
+      state.markedCells = {};
+      state.claimedCartelas = [];
+      state.gameStatus = "open";
+      if (!keepLockedCards) {
+        state.lockedCartelas = [];
+        state.sharedLockedCartelas = [];
+      }
+      saveLocalState();
+      renderAll();
+
+      const msg = document.getElementById("gameMsg");
+      msg.classList.remove("err");
+      msg.textContent = "አዲስ የጨዋታ ዙር ተጀምሯል።";
+
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        const reqs = [
+          fetch(`${baseUrl}/shire_bingo/live_game.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              currentNumber: null,
+              currentLabel: "--",
+              calledNumbers: [],
+              mode: state.gameMode,
+              updatedAt: new Date().toISOString()
+            })
+          })
+        ];
+        if (!keepLockedCards) {
+          reqs.push(fetch(`${baseUrl}/shire_bingo/bookings.json`, { method: "DELETE" }));
+        }
+        await Promise.all(reqs);
+      } catch (_) {}
     }
 
     function renderCartelaPage() {
@@ -1139,7 +1327,7 @@
             if (cfg.stake) state.stake = Number(cfg.stake);
             if (cfg.gameMode) state.gameMode = String(cfg.gameMode);
             if (cfg.bonusStep !== undefined) state.bonusStep = Number(cfg.bonusStep);
-            if (cfg.gameStatus) state.gameStatus = String(cfg.gameStatus);
+            if (cfg.gameStatus && state.gameStatus !== "closed") state.gameStatus = String(cfg.gameStatus);
           }
         }
 
@@ -1221,6 +1409,14 @@
       } catch (_) {}
     }
 
+    document.querySelectorAll(".col-layout-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.cardCols = Number(btn.dataset.cols);
+        saveLocalState();
+        renderAll();
+      });
+    });
+
     document.getElementById("soundToggleBtn").addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
       saveLocalState();
@@ -1237,60 +1433,14 @@
         e.target.textContent = "አውቶ ጥሪ፡ ጠፍቷል";
       } else {
         callNextNumber();
-        autoTimer = setInterval(callNextNumber, 3500);
+        autoTimer = setInterval(callNextNumber, 3600);
         e.target.textContent = "አውቶ ጥሪ፡ በርቷል";
       }
     });
 
     document.getElementById("closeAndPlayBtn").addEventListener("click", runAutoCloseAndPlay);
 
-    document.getElementById("resetRoundBtn").addEventListener("click", async () => {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-        document.getElementById("autoCallBtn").textContent = "አውቶ ጥሪ፡ ጠፍቷል";
-      }
-      if (state.calledNumbers.length > 0) {
-        pushGameHistory({
-          title: "የጨዋታ ዙር ተጠናቋል",
-          cartela: state.activeCartela,
-          mode: state.gameMode,
-          detail: `${state.calledNumbers.length} ቁጥሮች ተጠርተዋል`
-        });
-      }
-      state.calledNumbers = [];
-      state.currentNumber = null;
-      state.markedCells = {};
-      state.lockedCartelas = [];
-      state.claimedCartelas = [];
-      state.sharedLockedCartelas = [];
-      state.gameStatus = "open";
-      document.getElementById("winnerBanner").classList.remove("show");
-      saveLocalState();
-      renderAll();
-
-      const msg = document.getElementById("gameMsg");
-      msg.classList.remove("err");
-      msg.textContent = "አዲስ የጨዋታ ዙር ተጀምሯል (ካርቴላዎች ተከፍተዋል)።";
-
-      const baseUrl = normalizeDbUrl(state.dbUrl);
-      try {
-        await Promise.all([
-          fetch(`${baseUrl}/shire_bingo/live_game.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              currentNumber: null,
-              currentLabel: "--",
-              calledNumbers: [],
-              mode: state.gameMode,
-              updatedAt: new Date().toISOString()
-            })
-          }),
-          fetch(`${baseUrl}/shire_bingo/bookings.json`, { method: "DELETE" })
-        ]);
-      } catch (_) {}
-    });
+    document.getElementById("resetRoundBtn").addEventListener("click", () => startFreshRound(false));
 
     document.querySelectorAll(".color-dot").forEach(dot => {
       dot.addEventListener("click", () => applyMarkColor(dot.dataset.color));
@@ -1516,7 +1666,7 @@
     document.getElementById("rulesBtn").addEventListener("click", () => {
       const msg = document.getElementById("gameMsg");
       msg.classList.remove("err");
-      msg.textContent = "የጨዋታ ሕግ፡ ካርቴላ (1–5000) ይምረጡ፣ ጨዋታ ሲዘጋ በራሱ ይጫወታል እና ሲሟላ ቢንጎ ይላል።";
+      msg.textContent = "የጨዋታ ሕግ፡ ካርቴላ (1–5000) ይምረጡ፣ ጨዋታ ሲዘጋ ረጋ ብሎ ይጫወታል እና ሲዘጋ የቢንጎ አሸናፊ ካርድ ይታያል።";
     });
 
     document.getElementById("testSyncBtn").addEventListener("click", async () => {
