@@ -17,11 +17,12 @@
       --green: #10b981;
       --red: #ef4444;
       --blue: #3b82f6;
+      --mark-color: #f59e0b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 12px 12px 76px;
+      padding: 12px 12px 78px;
       background: var(--bg);
       color: var(--text);
     }
@@ -48,6 +49,7 @@
       font-weight: 700; cursor: pointer; background: var(--card-2); color: var(--text);
       font-size: 13px;
     }
+    .btn-sm { padding: 5px 8px; font-size: 11px; border-radius: 8px; }
     .btn-green { background: var(--green); color: #052e16; border: none; }
     .btn-warn { background: var(--accent); color: #1f1300; border: none; }
     .btn-blue { background: var(--blue); color: #fff; border: none; }
@@ -167,14 +169,23 @@
       box-shadow: inset 0 0 0 1px var(--green);
     }
     .cell.marked {
-      background: var(--accent);
+      background: var(--mark-color);
       color: #111827;
-      border-color: var(--accent);
+      border-color: var(--mark-color);
     }
     .cell.free {
       background: #1e3a8a;
       color: #ffffff;
       border-color: #3b82f6;
+    }
+    .color-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .color-dot {
+      width: 26px; height: 26px; border-radius: 999px; border: 2px solid #fff; cursor: pointer;
+    }
+    .history-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .hist-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; font-size: 12px;
     }
     .winner-banner {
       display: none;
@@ -207,10 +218,10 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
       background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -288,6 +299,17 @@
         <button id="bingoBtn" class="btn btn-green" type="button">BINGO!</button>
       </div>
 
+      <div class="row" style="margin-top:8px;">
+        <span style="font-size:12px;color:var(--muted);">የማድመቂያ ቀለም፦</span>
+        <div class="color-row" style="margin-top:0;">
+          <button type="button" class="color-dot" data-color="#f59e0b" style="background:#f59e0b;"></button>
+          <button type="button" class="color-dot" data-color="#10b981" style="background:#10b981;"></button>
+          <button type="button" class="color-dot" data-color="#3b82f6" style="background:#3b82f6;"></button>
+          <button type="button" class="color-dot" data-color="#a855f7" style="background:#a855f7;"></button>
+          <button type="button" class="color-dot" data-color="#ec4899" style="background:#ec4899;"></button>
+        </div>
+      </div>
+
       <div id="winnerBanner" class="winner-banner">
         <div class="winner-title">🎉 BINGO! WINNER 🎉</div>
         <div id="winnerDetailsText" style="margin-top:6px;font-size:13px;font-weight:700;"></div>
@@ -312,6 +334,11 @@
       </div>
 
       <div class="msg" id="gameMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">የጨዋታ ታሪክ (Game History)</div>
+      <div class="history-list" id="gameHistoryList"></div>
     </div>
   </div>
 
@@ -378,7 +405,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">ሂሳብ መሙላት / የክፍያ ማረጋገጫ (Deposit)</div>
+      <div class="card-title">ሂሳብ መሙላት (Deposit)</div>
       <label for="methodSelect">የክፍያ መንገድ</label>
       <select id="methodSelect">
         <option value="Telebirr">Telebirr</option>
@@ -394,6 +421,29 @@
       </div>
       <div class="msg" id="depositMsg"></div>
     </div>
+
+    <div class="card">
+      <div class="card-title">ገንዘብ ማውጣት (Withdraw ከ MAIN WALLET)</div>
+      <label for="withdrawMethodSelect">የማውጫ መንገድ</label>
+      <select id="withdrawMethodSelect">
+        <option value="Telebirr">Telebirr</option>
+        <option value="CBE Bank">CBE Bank</option>
+        <option value="Abyssinia Bank">Abyssinia Bank</option>
+      </select>
+      <label for="withdrawAmountInput">የሚወጣው መጠን (ETB)</label>
+      <input id="withdrawAmountInput" type="number" min="1" placeholder="መጠን ያስገቡ..." />
+      <label for="withdrawDestInput">የሚላክበት ስልክ ወይም የባንክ ሂሳብ ቁጥር</label>
+      <input id="withdrawDestInput" type="text" placeholder="09... ወይም አካውንት ቁጥር" />
+      <div class="row" style="margin-top:12px;">
+        <button id="submitWithdrawBtn" class="btn btn-blue" type="button">የማውጣት ጥያቄ ላክ</button>
+      </div>
+      <div class="msg" id="withdrawMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">የግብይት ታሪክ (Transaction History)</div>
+      <div class="history-list" id="txHistoryList"></div>
+    </div>
   </div>
 
   <!-- 4) የዳታቤዝ ግንኙነት ትር -->
@@ -403,6 +453,10 @@
       <div class="row">
         <span>Database URL:</span>
         <span class="badge" id="activeDbLabel"></span>
+      </div>
+      <div class="row">
+        <span>ቀጥታ ማመሳሰል (Live Sync):</span>
+        <span class="badge" id="liveSyncStatusBadge">ንቁ (Polling 4s)</span>
       </div>
       <div class="row">
         <span>የግንኙነት ሙከራ:</span>
@@ -461,11 +515,38 @@
         </div>
       </div>
 
-      <label for="bonusStepInput">የቦነስ ስ텝 (ለምሳሌ 3 ማለት ለእያንዳንዱ 3 ካርቴላ 1 ቦነስ)</label>
-      <input id="bonusStepInput" type="number" min="0" max="50" />
+      <div class="grid-2">
+        <div>
+          <label for="bonusStepInput">የቦነስ ስ텝 (ለምሳሌ 3 = +1)</label>
+          <input id="bonusStepInput" type="number" min="0" max="50" />
+        </div>
+        <div>
+          <label for="gameOpenSelect">የጨዋታ ሁኔታ</label>
+          <select id="gameOpenSelect">
+            <option value="open">ክፍት (Open)</option>
+            <option value="paused">ተቋርጧል (Paused)</option>
+          </select>
+        </div>
+      </div>
 
-      <label for="ownerBalanceInput">የተጫዋች ሂሳብ ማስተካከያ (ብር)</label>
-      <input id="ownerBalanceInput" type="number" min="0" step="0.5" />
+      <div class="grid-2">
+        <div>
+          <label for="ownerBalanceInput">PLAY WALLET (ብር)</label>
+          <input id="ownerBalanceInput" type="number" min="0" step="0.5" />
+        </div>
+        <div>
+          <label for="ownerMainWalletInput">MAIN WALLET (ብር)</label>
+          <input id="ownerMainWalletInput" type="number" min="0" step="0.5" />
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;padding:10px;background:var(--card-2);">
+        <div class="row" style="margin-top:0;">
+          <strong style="font-size:13px;">የክፍያ እና የማውጣት ጥያቄዎች</strong>
+          <button id="refreshAdminQueueBtn" class="btn btn-sm btn-blue" type="button">አድስ (Refresh)</button>
+        </div>
+        <div id="adminQueueBox" class="history-list"></div>
+      </div>
 
       <div class="msg" id="ownerMsg"></div>
       <div class="modal-actions">
@@ -498,6 +579,8 @@
       mainWallet: Number(localStorage.getItem("SHIRE_BINGO_MAIN_WALLET") || 0),
       gameMode: localStorage.getItem("SHIRE_BINGO_MODE") || "1-Line",
       bonusStep: Number(localStorage.getItem("SHIRE_BINGO_BONUS_STEP") || 3),
+      gameStatus: localStorage.getItem("SHIRE_BINGO_GAME_STATUS") || "open",
+      markColor: localStorage.getItem("SHIRE_BINGO_MARK_COLOR") || "#f59e0b",
       lang: localStorage.getItem("SHIRE_BINGO_LANG") || "am-ET",
       phone: localStorage.getItem("SHIRE_BINGO_PHONE") || "",
       pin: localStorage.getItem("SHIRE_BINGO_PIN") || "",
@@ -505,6 +588,8 @@
       activeCartela: Number(localStorage.getItem("SHIRE_ACTIVE_CARTELA") || 1),
       selectedCartelas: JSON.parse(localStorage.getItem("SHIRE_SELECTED_CARTELAS") || "[1]"),
       lockedCartelas: JSON.parse(localStorage.getItem("SHIRE_LOCKED_CARTELAS") || "[]"),
+      txHistory: JSON.parse(localStorage.getItem("SHIRE_TX_HISTORY") || "[]"),
+      gameHistory: JSON.parse(localStorage.getItem("SHIRE_GAME_HISTORY") || "[]"),
       calledNumbers: [],
       currentNumber: null,
       markedCells: {}
@@ -528,15 +613,7 @@
     function speakNumber(num) {
       if (!("speechSynthesis" in window)) return;
       const letter = getBingoLetter(num);
-      const prefixes = {
-        "am-ET": `${letter} ${num}`,
-        "ti-ET": `${letter} ${num}`,
-        "om-ET": `${letter} ${num}`,
-        "en-US": `${letter} ${num}`,
-        "ar-SA": `${letter} ${num}`,
-        "so-SO": `${letter} ${num}`
-      };
-      const utter = new SpeechSynthesisUtterance(prefixes[state.lang] || `${letter} ${num}`);
+      const utter = new SpeechSynthesisUtterance(`${letter} ${num}`);
       utter.lang = state.lang;
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utter);
@@ -546,14 +623,28 @@
       return (url || "").trim().replace(/\/+$/, "");
     }
 
+    function applyMarkColor(color) {
+      state.markColor = color;
+      document.documentElement.style.setProperty("--mark-color", color);
+      saveLocalState();
+    }
+
+    function pushTxHistory(entry) {
+      state.txHistory.unshift({ ...entry, time: new Date().toLocaleString() });
+      state.txHistory = state.txHistory.slice(0, 30);
+      saveLocalState();
+      renderHistories();
+    }
+
+    function pushGameHistory(entry) {
+      state.gameHistory.unshift({ ...entry, time: new Date().toLocaleString() });
+      state.gameHistory = state.gameHistory.slice(0, 30);
+      saveLocalState();
+      renderHistories();
+    }
+
     function generateCardMatrix(cardNum) {
-      const cols = [
-        [1, 15],
-        [16, 30],
-        [31, 45],
-        [46, 60],
-        [61, 75]
-      ];
+      const cols = [[1, 15], [16, 30], [31, 45], [46, 60], [61, 75]];
       let seed = cardNum * 7919 + 104729;
       function rand() {
         seed = (seed * 48271) % 2147483647;
@@ -569,11 +660,7 @@
           [pool[i], pool[j]] = [pool[j], pool[i]];
         }
         for (let r = 0; r < 5; r++) {
-          if (r === 2 && c === 2) {
-            matrix[r][c] = "FREE";
-          } else {
-            matrix[r][c] = pool[r];
-          }
+          matrix[r][c] = (r === 2 && c === 2) ? "FREE" : pool[r];
         }
       }
       return matrix;
@@ -582,13 +669,8 @@
     function checkBingoWin(matrix, cardMarks, mode) {
       const isMarked = (r, c) => (r === 2 && c === 2) || cardMarks.includes(`${r}-${c}`);
       const lines = [];
-
-      for (let r = 0; r < 5; r++) {
-        lines.push([0, 1, 2, 3, 4].every(c => isMarked(r, c)));
-      }
-      for (let c = 0; c < 5; c++) {
-        lines.push([0, 1, 2, 3, 4].every(r => isMarked(r, c)));
-      }
+      for (let r = 0; r < 5; r++) lines.push([0, 1, 2, 3, 4].every(c => isMarked(r, c)));
+      for (let c = 0; c < 5; c++) lines.push([0, 1, 2, 3, 4].every(r => isMarked(r, c)));
       lines.push([0, 1, 2, 3, 4].every(i => isMarked(i, i)));
       lines.push([0, 1, 2, 3, 4].every(i => isMarked(i, 4 - i)));
 
@@ -609,14 +691,6 @@
       return Math.floor(selectedCount / step);
     }
 
-    const activeDbLabel = document.getElementById("activeDbLabel");
-    const balanceBadge = document.getElementById("balanceBadge");
-    const stakeDisplay = document.getElementById("stakeDisplay");
-    const bonusRuleDisplay = document.getElementById("bonusRuleDisplay");
-    const selectedCountDisplay = document.getElementById("selectedCountDisplay");
-    const bonusCountDisplay = document.getElementById("bonusCountDisplay");
-    const langSelect = document.getElementById("langSelect");
-
     function saveLocalState() {
       localStorage.setItem("SHIRE_BINGO_DB_URL", state.dbUrl);
       localStorage.setItem("SHIRE_BINGO_STAKE", String(state.stake));
@@ -624,20 +698,38 @@
       localStorage.setItem("SHIRE_BINGO_MAIN_WALLET", String(state.mainWallet));
       localStorage.setItem("SHIRE_BINGO_MODE", state.gameMode);
       localStorage.setItem("SHIRE_BINGO_BONUS_STEP", String(state.bonusStep));
+      localStorage.setItem("SHIRE_BINGO_GAME_STATUS", state.gameStatus);
+      localStorage.setItem("SHIRE_BINGO_MARK_COLOR", state.markColor);
       localStorage.setItem("SHIRE_BINGO_LANG", state.lang);
       localStorage.setItem("SHIRE_BINGO_PHONE", state.phone);
       localStorage.setItem("SHIRE_BINGO_PIN", state.pin);
       localStorage.setItem("SHIRE_ACTIVE_CARTELA", String(state.activeCartela));
       localStorage.setItem("SHIRE_SELECTED_CARTELAS", JSON.stringify(state.selectedCartelas));
       localStorage.setItem("SHIRE_LOCKED_CARTELAS", JSON.stringify(state.lockedCartelas));
+      localStorage.setItem("SHIRE_TX_HISTORY", JSON.stringify(state.txHistory));
+      localStorage.setItem("SHIRE_GAME_HISTORY", JSON.stringify(state.gameHistory));
+    }
+
+    function renderHistories() {
+      const txBox = document.getElementById("txHistoryList");
+      const ghBox = document.getElementById("gameHistoryList");
+
+      txBox.innerHTML = state.txHistory.length
+        ? state.txHistory.map(t => `<div class="hist-item"><strong>${t.type}</strong> • ${t.amount} ETB • <span style="color:var(--accent);">${t.status}</span><br><span style="color:var(--muted);">${t.detail || ""} • ${t.time}</span></div>`).join("")
+        : `<div class="hist-item" style="color:var(--muted);">ምንም የግብይት ታሪክ የለም።</div>`;
+
+      ghBox.innerHTML = state.gameHistory.length
+        ? state.gameHistory.map(g => `<div class="hist-item"><strong>${g.title}</strong> • ካርቴላ #${g.cartela} • ${g.mode}<br><span style="color:var(--muted);">${g.detail || ""} • ${g.time}</span></div>`).join("")
+        : `<div class="hist-item" style="color:var(--muted);">ምንም የጨዋታ ታሪክ የለም።</div>`;
     }
 
     function renderAll() {
+      document.documentElement.style.setProperty("--mark-color", state.markColor);
       const totalPlayersCount = Math.max(1, state.lockedCartelas.length + state.selectedCartelas.length);
       const prizePool = (totalPlayersCount * state.stake).toFixed(2);
 
-      activeDbLabel.textContent = state.dbUrl;
-      balanceBadge.textContent = `ሂሳብ ${state.balance.toFixed(2)}`;
+      document.getElementById("activeDbLabel").textContent = state.dbUrl;
+      document.getElementById("balanceBadge").textContent = `ሂሳብ ${state.balance.toFixed(2)}`;
       document.getElementById("playWalletVal").textContent = `${state.balance.toFixed(2)} ETB`;
       document.getElementById("mainWalletVal").textContent = `${state.mainWallet.toFixed(2)} ETB`;
 
@@ -645,12 +737,14 @@
       document.getElementById("stakeStat").textContent = `${state.stake} ETB`;
       document.getElementById("prizeStat").textContent = prizePool;
       document.getElementById("ballsStat").textContent = `${state.calledNumbers.length}/75`;
+      document.getElementById("gameStatusLabel").textContent =
+        state.gameStatus === "paused" ? "ሁኔታ፡ ተቋርጧል (Paused)" : "ሁኔታ፡ ዝግጁ / ክፍት";
 
-      stakeDisplay.textContent = String(state.stake);
-      bonusRuleDisplay.textContent = state.bonusStep > 0 ? `ለእያንዳንዱ ${state.bonusStep} = +1 ቦነስ` : "የለም";
-      selectedCountDisplay.textContent = String(state.selectedCartelas.length);
-      bonusCountDisplay.textContent = String(computeBonusCount(state.selectedCartelas.length, state.bonusStep));
-      langSelect.value = state.lang;
+      document.getElementById("stakeDisplay").textContent = String(state.stake);
+      document.getElementById("bonusRuleDisplay").textContent = state.bonusStep > 0 ? `ለእያንዳንዱ ${state.bonusStep} = +1 ቦነስ` : "የለም";
+      document.getElementById("selectedCountDisplay").textContent = String(state.selectedCartelas.length);
+      document.getElementById("bonusCountDisplay").textContent = String(computeBonusCount(state.selectedCartelas.length, state.bonusStep));
+      document.getElementById("langSelect").value = state.lang;
 
       if (state.phone) {
         document.getElementById("phoneInput").value = state.phone;
@@ -662,6 +756,7 @@
       renderMasterBoard();
       renderBoard();
       renderCartelaPage();
+      renderHistories();
     }
 
     function renderCaller() {
@@ -720,12 +815,8 @@
             cell.classList.add("free", "marked");
           } else {
             cell.textContent = String(val);
-            if (state.calledNumbers.includes(val)) {
-              cell.classList.add("called-hit");
-            }
-            if (cardMarks.includes(key)) {
-              cell.classList.add("marked");
-            }
+            if (state.calledNumbers.includes(val)) cell.classList.add("called-hit");
+            if (cardMarks.includes(key)) cell.classList.add("marked");
             cell.addEventListener("click", () => {
               const idx = cardMarks.indexOf(key);
               if (idx >= 0) cardMarks.splice(idx, 1);
@@ -762,11 +853,8 @@
         btn.addEventListener("click", () => {
           state.activeCartela = num;
           const idx = state.selectedCartelas.indexOf(num);
-          if (idx >= 0) {
-            state.selectedCartelas.splice(idx, 1);
-          } else {
-            state.selectedCartelas.push(num);
-          }
+          if (idx >= 0) state.selectedCartelas.splice(idx, 1);
+          else state.selectedCartelas.push(num);
           saveLocalState();
           renderAll();
         });
@@ -774,7 +862,66 @@
       }
     }
 
+    // ከ Firebase ቀጥታ ማመሳሰል (Live Polling)
+    async function syncFromFirebase() {
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      if (!baseUrl) return;
+      try {
+        const [cfgRes, liveRes] = await Promise.all([
+          fetch(`${baseUrl}/shire_bingo/config.json`),
+          fetch(`${baseUrl}/shire_bingo/live_game.json`)
+        ]);
+
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg && typeof cfg === "object") {
+            if (cfg.stake) state.stake = Number(cfg.stake);
+            if (cfg.gameMode) state.gameMode = String(cfg.gameMode);
+            if (cfg.bonusStep !== undefined) state.bonusStep = Number(cfg.bonusStep);
+            if (cfg.gameStatus) state.gameStatus = String(cfg.gameStatus);
+          }
+        }
+
+        if (liveRes.ok) {
+          const live = await liveRes.json();
+          if (live && Array.isArray(live.calledNumbers)) {
+            const changed = live.calledNumbers.length !== state.calledNumbers.length ||
+              live.currentNumber !== state.currentNumber;
+            if (changed) {
+              state.calledNumbers = live.calledNumbers.map(Number);
+              state.currentNumber = live.currentNumber !== undefined ? Number(live.currentNumber) : null;
+              if (state.currentNumber !== null) {
+                const matrix = generateCardMatrix(state.activeCartela);
+                const marks = state.markedCells[state.activeCartela] || ["2-2"];
+                for (let r = 0; r < 5; r++) {
+                  for (let c = 0; c < 5; c++) {
+                    if (matrix[r][c] === state.currentNumber && !marks.includes(`${r}-${c}`)) {
+                      marks.push(`${r}-${c}`);
+                    }
+                  }
+                }
+                state.markedCells[state.activeCartela] = marks;
+              }
+            }
+          }
+        }
+        saveLocalState();
+        renderAll();
+        document.getElementById("liveSyncStatusBadge").textContent = "ንቁ (Synced)";
+      } catch (_) {
+        document.getElementById("liveSyncStatusBadge").textContent = "መጠባበቅ ላይ";
+      }
+    }
+
+    setInterval(syncFromFirebase, 4000);
+
     async function callNextNumber() {
+      if (state.gameStatus === "paused") {
+        const msg = document.getElementById("gameMsg");
+        msg.classList.add("err");
+        msg.textContent = "ጨዋታው በባለቤት ተቋርጧል (Paused)።";
+        return;
+      }
       if (state.calledNumbers.length >= 75) {
         document.getElementById("gameMsg").textContent = "ሁሉም 75 ቁጥሮች ተጠርተዋል!";
         return;
@@ -797,8 +944,7 @@
         }
       }
       state.markedCells[state.activeCartela] = cardMarks;
-
-      document.getElementById("gameStatusLabel").textContent = "ሁኔታ፡ በጨዋታ ላይ";
+      saveLocalState();
       renderAll();
       speakNumber(nextNum);
 
@@ -832,21 +978,45 @@
       }
     });
 
-    document.getElementById("resetRoundBtn").addEventListener("click", () => {
+    document.getElementById("resetRoundBtn").addEventListener("click", async () => {
       if (autoTimer) {
         clearInterval(autoTimer);
         autoTimer = null;
         document.getElementById("autoCallBtn").textContent = "አውቶ ጥሪ፡ ጠፍቷል";
       }
+      if (state.calledNumbers.length > 0) {
+        pushGameHistory({
+          title: "የጨዋታ ዙር ተጠናቋል",
+          cartela: state.activeCartela,
+          mode: state.gameMode,
+          detail: `${state.calledNumbers.length} ቁጥሮች ተጠርተዋል`
+        });
+      }
       state.calledNumbers = [];
       state.currentNumber = null;
       state.markedCells = {};
       document.getElementById("winnerBanner").classList.remove("show");
-      document.getElementById("gameStatusLabel").textContent = "ሁኔታ፡ ዝግጁ";
+      saveLocalState();
       renderAll();
+
       const msg = document.getElementById("gameMsg");
       msg.classList.remove("err");
       msg.textContent = "አዲስ የጨዋታ ዙር ተጀምሯል።";
+
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        await fetch(`${baseUrl}/shire_bingo/live_game.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            currentNumber: null,
+            currentLabel: "--",
+            calledNumbers: [],
+            mode: state.gameMode,
+            updatedAt: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
     });
 
     document.getElementById("bingoBtn").addEventListener("click", async () => {
@@ -863,12 +1033,23 @@
         return;
       }
 
-      const prizeText = document.getElementById("prizeStat").textContent;
+      const prizeAmount = Number(document.getElementById("prizeStat").textContent || 0);
+      state.mainWallet += prizeAmount;
+      saveLocalState();
+      renderAll();
+
       msg.classList.remove("err");
-      msg.textContent = `ድል! BINGO በካርቴላ #${state.activeCartela} (${state.gameMode}) ተረጋግጧል!`;
+      msg.textContent = `ድል! BINGO በካርቴላ #${state.activeCartela} (${state.gameMode}) ተረጋግጧል! +${prizeAmount.toFixed(2)} ETB ወደ MAIN WALLET ገብቷል።`;
       document.getElementById("winnerDetailsText").textContent =
-        `ተጫዋች፡ ${state.phone || playerId} • ካርቴላ፡ #${state.activeCartela} • ሞድ፡ ${state.gameMode} • ሽልማት፡ ${prizeText} ETB`;
+        `ተጫዋች፡ ${state.phone || playerId} • ካርቴላ፡ #${state.activeCartela} • ሞድ፡ ${state.gameMode} • ሽልማት፡ ${prizeAmount.toFixed(2)} ETB`;
       banner.classList.add("show");
+
+      pushGameHistory({
+        title: `🎉 BINGO ድል (+${prizeAmount.toFixed(2)} ETB)`,
+        cartela: state.activeCartela,
+        mode: state.gameMode,
+        detail: `${result.completedLines} መስመር ተሟልቷል`
+      });
 
       const baseUrl = normalizeDbUrl(state.dbUrl);
       try {
@@ -881,12 +1062,16 @@
             cartela: state.activeCartela,
             mode: state.gameMode,
             completedLines: result.completedLines,
-            prize: Number(prizeText),
+            prize: prizeAmount,
             lastCalled: state.currentNumber,
             createdAt: new Date().toISOString()
           })
         });
       } catch (_) {}
+    });
+
+    document.querySelectorAll(".color-dot").forEach(dot => {
+      dot.addEventListener("click", () => applyMarkColor(dot.dataset.color));
     });
 
     document.getElementById("prevPageBtn").addEventListener("click", () => {
@@ -941,6 +1126,13 @@
       saveLocalState();
       renderAll();
       cMsg.textContent = `${lockedNow.length} ካርቴላዎች ተቆልፈዋል (+${bonus} ቦነስ ካርቴላ)።`;
+
+      pushTxHistory({
+        type: "ካርቴላ መደብ (Stake)",
+        amount: totalCost.toFixed(2),
+        status: "completed",
+        detail: `${lockedNow.length} ካርቴላ (+${bonus} ቦነስ)`
+      });
 
       const baseUrl = normalizeDbUrl(state.dbUrl);
       try {
@@ -1014,10 +1206,59 @@
           })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        pushTxHistory({
+          type: `Deposit (${method})`,
+          amount: amount.toFixed(2),
+          status: "pending",
+          detail: `TX: ${txRef}`
+        });
         dMsg.textContent = `የክፍያ ማረጋገጫ ጥያቄ (${method}) ወደ ባለቤት ተልኳል።`;
       } catch (err) {
         dMsg.textContent = `መላክ አልተሳካም፡ ${err.message}`;
       }
+    });
+
+    document.getElementById("submitWithdrawBtn").addEventListener("click", async () => {
+      const method = document.getElementById("withdrawMethodSelect").value;
+      const amount = Number(document.getElementById("withdrawAmountInput").value);
+      const dest = document.getElementById("withdrawDestInput").value.trim();
+      const wMsg = document.getElementById("withdrawMsg");
+      if (!amount || amount <= 0 || !dest) {
+        wMsg.textContent = "የሚወጣውን መጠን እና የሚላክበትን አድራሻ ያስገቡ።";
+        return;
+      }
+      if (state.mainWallet < amount) {
+        wMsg.textContent = `በ MAIN WALLET ውስጥ በቂ ሂሳብ የለም (ያለዎት፡ ${state.mainWallet.toFixed(2)} ETB)።`;
+        return;
+      }
+      state.mainWallet -= amount;
+      saveLocalState();
+      renderAll();
+
+      pushTxHistory({
+        type: `Withdraw (${method})`,
+        amount: amount.toFixed(2),
+        status: "pending",
+        detail: `ወደ ${dest}`
+      });
+      wMsg.textContent = `የ ${amount.toFixed(2)} ETB ማውጣት ጥያቄ ተመዝግቧል።`;
+
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        await fetch(`${baseUrl}/shire_bingo/withdrawals.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            playerId,
+            phone: state.phone || "guest",
+            method,
+            amount,
+            destination: dest,
+            status: "pending",
+            createdAt: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
     });
 
     function switchTab(tabId) {
@@ -1026,15 +1267,10 @@
       document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tabId));
     }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll(".nav-item").forEach(nav => nav.addEventListener("click", () => switchTab(nav.dataset.tab)));
 
-    document.querySelectorAll(".nav-item").forEach(nav => {
-      nav.addEventListener("click", () => switchTab(nav.dataset.tab));
-    });
-
-    langSelect.addEventListener("change", (e) => {
+    document.getElementById("langSelect").addEventListener("change", (e) => {
       state.lang = e.target.value;
       saveLocalState();
     });
@@ -1067,8 +1303,83 @@
       }
     });
 
+    // የባለቤት መግቢያ (`SHIRE2026`) እና የክፍያ/ማውጣት ማጽደቅ
     const authModal = document.getElementById("authModal");
     const ownerModal = document.getElementById("ownerModal");
+
+    async function loadAdminQueue() {
+      const box = document.getElementById("adminQueueBox");
+      box.innerHTML = `<div class="hist-item">እየተጫነ ነው...</div>`;
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        const [depRes, wdRes] = await Promise.all([
+          fetch(`${baseUrl}/shire_bingo/deposits.json`),
+          fetch(`${baseUrl}/shire_bingo/withdrawals.json`)
+        ]);
+        const deps = depRes.ok ? (await depRes.json()) || {} : {};
+        const wds = wdRes.ok ? (await wdRes.json()) || {} : {};
+        const items = [];
+
+        Object.entries(deps).forEach(([key, val]) => {
+          if (val && val.status === "pending") {
+            items.push({ kind: "deposit", key, ...val });
+          }
+        });
+        Object.entries(wds).forEach(([key, val]) => {
+          if (val && val.status === "pending") {
+            items.push({ kind: "withdraw", key, ...val });
+          }
+        });
+
+        if (!items.length) {
+          box.innerHTML = `<div class="hist-item" style="color:var(--muted);">በመጠባበቅ ላይ ያለ ጥያቄ የለም።</div>`;
+          return;
+        }
+
+        box.innerHTML = "";
+        items.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "hist-item";
+          div.innerHTML = `
+            <div><strong>${item.kind.toUpperCase()}</strong> • ${item.amount} ETB • ${item.method || ""}</div>
+            <div style="color:var(--muted);">ተጫዋች፡ ${item.phone || item.playerId} • ${item.txRef || item.destination || ""}</div>
+            <div class="row" style="margin-top:6px;">
+              <button type="button" class="btn btn-sm btn-green approve-btn">አጽድቅ</button>
+              <button type="button" class="btn btn-sm btn-red reject-btn">ሰርዝ</button>
+            </div>
+          `;
+          div.querySelector(".approve-btn").addEventListener("click", () => decideQueueItem(item, "approved"));
+          div.querySelector(".reject-btn").addEventListener("click", () => decideQueueItem(item, "rejected"));
+          box.appendChild(div);
+        });
+      } catch (err) {
+        box.innerHTML = `<div class="hist-item err">መጫን አልተሳካም፡ ${err.message}</div>`;
+      }
+    }
+
+    async function decideQueueItem(item, decision) {
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      const path = item.kind === "deposit" ? "deposits" : "withdrawals";
+      try {
+        await fetch(`${baseUrl}/shire_bingo/${path}/${item.key}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: decision, decidedAt: new Date().toISOString() })
+        });
+        if (item.kind === "deposit" && decision === "approved" && item.playerId === playerId) {
+          state.balance += Number(item.amount || 0);
+          saveLocalState();
+          renderAll();
+        }
+        pushTxHistory({
+          type: `Admin ${item.kind}`,
+          amount: Number(item.amount || 0).toFixed(2),
+          status: decision,
+          detail: item.txRef || item.destination || ""
+        });
+        loadAdminQueue();
+      } catch (_) {}
+    }
 
     document.getElementById("settingsBtn").addEventListener("click", () => {
       document.getElementById("authMsg").textContent = "";
@@ -1077,9 +1388,7 @@
       setTimeout(() => document.getElementById("ownerCodeInput").focus(), 50);
     });
 
-    document.getElementById("cancelAuthBtn").addEventListener("click", () => {
-      authModal.classList.remove("open");
-    });
+    document.getElementById("cancelAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
 
     document.getElementById("confirmAuthBtn").addEventListener("click", () => {
       const entered = document.getElementById("ownerCodeInput").value.trim();
@@ -1089,17 +1398,19 @@
         document.getElementById("stakeInput").value = state.stake;
         document.getElementById("gameModeSelect").value = state.gameMode;
         document.getElementById("bonusStepInput").value = state.bonusStep;
+        document.getElementById("gameOpenSelect").value = state.gameStatus;
         document.getElementById("ownerBalanceInput").value = state.balance;
+        document.getElementById("ownerMainWalletInput").value = state.mainWallet;
         document.getElementById("ownerMsg").textContent = "";
         ownerModal.classList.add("open");
+        loadAdminQueue();
       } else {
         document.getElementById("authMsg").textContent = "የተሳሳተ የባለቤት ኮድ ነው!";
       }
     });
 
-    document.getElementById("closeOwnerBtn").addEventListener("click", () => {
-      ownerModal.classList.remove("open");
-    });
+    document.getElementById("refreshAdminQueueBtn").addEventListener("click", loadAdminQueue);
+    document.getElementById("closeOwnerBtn").addEventListener("click", () => ownerModal.classList.remove("open"));
 
     function applyOwnerSettingsFromInputs() {
       const cleanedUrl = normalizeDbUrl(document.getElementById("dbUrlInput").value);
@@ -1111,7 +1422,9 @@
       state.stake = Math.max(1, Number(document.getElementById("stakeInput").value || 10));
       state.gameMode = document.getElementById("gameModeSelect").value;
       state.bonusStep = Math.max(0, Number(document.getElementById("bonusStepInput").value || 0));
+      state.gameStatus = document.getElementById("gameOpenSelect").value;
       state.balance = Math.max(0, Number(document.getElementById("ownerBalanceInput").value || 0));
+      state.mainWallet = Math.max(0, Number(document.getElementById("ownerMainWalletInput").value || 0));
       saveLocalState();
       renderAll();
       return true;
@@ -1137,6 +1450,7 @@
             stake: state.stake,
             gameMode: state.gameMode,
             bonusStep: state.bonusStep,
+            gameStatus: state.gameStatus,
             updatedAt: new Date().toISOString()
           })
         });
@@ -1148,6 +1462,7 @@
     });
 
     renderAll();
+    syncFromFirebase();
   </script>
 </body>
 </html>
