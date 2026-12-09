@@ -10,9 +10,9 @@
       --bg: #0b1120;
       --card: #131c31;
       --card-2: #1b2742;
-      --border: #2a3b5f;
+      --border: #334155;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
       --accent: #f59e0b;
       --green: #10b981;
       --red: #ef4444;
@@ -92,7 +92,7 @@
     }
     .num-pill {
       padding: 4px 8px; border-radius: 8px; background: var(--bg);
-      border: 1px solid var(--border); font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--text);
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
@@ -105,21 +105,37 @@
     }
     .cartela-btn {
       padding: 9px 4px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
+      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
     }
     .cartela-btn.selected { background: var(--green); color: #052e16; border-color: var(--green); }
     .cartela-btn.taken { background: #3f1d1d; color: #fca5a5; border-color: #7f1d1d; cursor: not-allowed; }
+    .board-header {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; text-align: center;
+      font-weight: 900; color: var(--accent); font-size: 14px;
+    }
     .board {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px;
     }
     .cell {
-      padding: 10px 4px; text-align: center; border-radius: 8px;
-      background: var(--bg); border: 1px solid var(--border); font-weight: 800; font-size: 13px;
-      cursor: pointer;
+      padding: 11px 4px; text-align: center; border-radius: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer;
     }
-    .cell.marked { background: var(--accent); color: #111827; }
-    .cell.free { background: #1e3a8a; color: #fff; }
-    .msg { margin-top: 8px; font-size: 13px; color: #34d399; min-height: 18px; }
+    .cell.called-hit {
+      border-color: var(--green);
+      box-shadow: inset 0 0 0 1px var(--green);
+    }
+    .cell.marked {
+      background: var(--accent);
+      color: #111827;
+      border-color: var(--accent);
+    }
+    .cell.free {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+    .msg { margin-top: 8px; font-size: 13px; color: #34d399; min-height: 18px; font-weight: 600; }
     .msg.err { color: #f87171; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75);
@@ -195,6 +211,9 @@
       <div class="called-history" id="historyBox"></div>
 
       <div style="font-size:13px;font-weight:700;margin-top:14px;" id="activeCardTitle">የተመረጠ ካርቴላ፡ #1</div>
+      <div class="board-header">
+        <div>B</div><div>I</div><div>N</div><div>G</div><div>O</div>
+      </div>
       <div class="board" id="bingoBoard"></div>
       <div class="msg" id="gameMsg"></div>
     </div>
@@ -212,7 +231,7 @@
 
       <div class="row" style="margin-top:10px;">
         <span>የመደብ ዋጋ፡ <strong id="stakeDisplay">10</strong> ብር</span>
-        <span>ቦነስ ህግ፡ <strong id="bonusRuleDisplay">3/1, 6/2, 9/3</strong></span>
+        <span>ቦነስ ህግ፡ <strong id="bonusRuleDisplay">ለእያንዳንዱ 3 = +1 ቦነስ</strong></span>
       </div>
       <div class="row">
         <span>የተመረጡ ካርቴላዎች ብዛት፡ <strong id="selectedCountDisplay">0</strong></span>
@@ -371,7 +390,6 @@
 
     let autoTimer = null;
 
-    // ቋንቋ ድምጽ ጥሪ ማስተካከያ
     function speakNumber(num) {
       if (!("speechSynthesis" in window)) return;
       const prefixes = {
@@ -393,7 +411,6 @@
       return (url || "").trim().replace(/\/+$/, "");
     }
 
-    // የካርቴላ 5x5 ቁጥሮች በተመረጠው ካርቴላ ቁጥር መሰረት ማመንጨት
     function generateCardMatrix(cardNum) {
       const cols = [
         [1, 15],
@@ -427,12 +444,40 @@
       return matrix;
     }
 
+    // በተመረጠው ሞድ መሰረት ቢንጎ መሟላቱን መፈተሽ
+    function checkBingoWin(matrix, cardMarks, mode) {
+      const isMarked = (r, c) => (r === 2 && c === 2) || cardMarks.includes(`${r}-${c}`);
+      const lines = [];
+
+      // 5 rows
+      for (let r = 0; r < 5; r++) {
+        lines.push([0, 1, 2, 3, 4].every(c => isMarked(r, c)));
+      }
+      // 5 cols
+      for (let c = 0; c < 5; c++) {
+        lines.push([0, 1, 2, 3, 4].every(r => isMarked(r, c)));
+      }
+      // 2 diagonals
+      lines.push([0, 1, 2, 3, 4].every(i => isMarked(i, i)));
+      lines.push([0, 1, 2, 3, 4].every(i => isMarked(i, 4 - i)));
+
+      const completedLines = lines.filter(Boolean).length;
+      const fullHouse = Array.from({ length: 5 }, (_, r) =>
+        Array.from({ length: 5 }, (_, c) => isMarked(r, c))
+      ).flat().every(Boolean);
+
+      if (mode === "Full House") return { won: fullHouse, completedLines };
+      if (mode === "2-Line") return { won: completedLines >= 2, completedLines };
+      if (mode === "3-Line") return { won: completedLines >= 3, completedLines };
+      if (mode === "4-Line") return { won: completedLines >= 4, completedLines };
+      return { won: completedLines >= 1, completedLines };
+    }
+
     function computeBonusCount(selectedCount, step) {
       if (!step || step <= 0) return 0;
       return Math.floor(selectedCount / step);
     }
 
-    // UI ማዘመኛ
     const activeDbLabel = document.getElementById("activeDbLabel");
     const balanceBadge = document.getElementById("balanceBadge");
     const modeBadge = document.getElementById("modeBadge");
@@ -511,7 +556,12 @@
             cell.classList.add("free", "marked");
           } else {
             cell.textContent = String(val);
-            if (cardMarks.includes(key)) cell.classList.add("marked");
+            if (state.calledNumbers.includes(val)) {
+              cell.classList.add("called-hit");
+            }
+            if (cardMarks.includes(key)) {
+              cell.classList.add("marked");
+            }
             cell.addEventListener("click", () => {
               const idx = cardMarks.indexOf(key);
               if (idx >= 0) cardMarks.splice(idx, 1);
@@ -560,7 +610,6 @@
       }
     }
 
-    // ቁጥር ጥሪ
     async function callNextNumber() {
       if (state.calledNumbers.length >= 75) {
         document.getElementById("gameMsg").textContent = "ሁሉም 75 ቁጥሮች ተጠርተዋል!";
@@ -573,7 +622,21 @@
       const nextNum = remaining[Math.floor(Math.random() * remaining.length)];
       state.currentNumber = nextNum;
       state.calledNumbers.unshift(nextNum);
+
+      // በካርቴላ ላይ የተጠራ ቁጥር ካለ በራስ-ሰር ምልክት ማድረግ
+      const matrix = generateCardMatrix(state.activeCartela);
+      const cardMarks = state.markedCells[state.activeCartela] || ["2-2"];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (matrix[r][c] === nextNum && !cardMarks.includes(`${r}-${c}`)) {
+            cardMarks.push(`${r}-${c}`);
+          }
+        }
+      }
+      state.markedCells[state.activeCartela] = cardMarks;
+
       renderCaller();
+      renderBoard();
       speakNumber(nextNum);
 
       const baseUrl = normalizeDbUrl(state.dbUrl);
@@ -616,12 +679,26 @@
       state.markedCells = {};
       renderCaller();
       renderBoard();
-      document.getElementById("gameMsg").textContent = "አዲስ የጨዋታ ዙር ተጀምሯል።";
+      const msg = document.getElementById("gameMsg");
+      msg.classList.remove("err");
+      msg.textContent = "አዲስ የጨዋታ ዙር ተጀምሯል።";
     });
 
     document.getElementById("bingoBtn").addEventListener("click", async () => {
       const msg = document.getElementById("gameMsg");
-      msg.textContent = `ቢንጎ ጥያቄ ተልኳል! ካርቴላ #${state.activeCartela} (ሞድ፡ ${state.gameMode})`;
+      const matrix = generateCardMatrix(state.activeCartela);
+      const cardMarks = state.markedCells[state.activeCartela] || ["2-2"];
+      const result = checkBingoWin(matrix, cardMarks, state.gameMode);
+
+      if (!result.won) {
+        msg.classList.add("err");
+        msg.textContent = `ገና አልተሟላም! (ሞድ፡ ${state.gameMode}፣ የተሟላ መስመር፡ ${result.completedLines})።`;
+        return;
+      }
+
+      msg.classList.remove("err");
+      msg.textContent = `ድል! BINGO በካርቴላ #${state.activeCartela} (${state.gameMode}) ተረጋግጧል!`;
+
       const baseUrl = normalizeDbUrl(state.dbUrl);
       try {
         await fetch(`${baseUrl}/shire_bingo/claims.json`, {
@@ -632,6 +709,7 @@
             phone: state.phone || "guest",
             cartela: state.activeCartela,
             mode: state.gameMode,
+            completedLines: result.completedLines,
             lastCalled: state.currentNumber,
             createdAt: new Date().toISOString()
           })
@@ -639,7 +717,6 @@
       } catch (_) {}
     });
 
-    // የካርቴላ ገጽ መቀያየር እና ማጽደቅ
     document.getElementById("prevPageBtn").addEventListener("click", () => {
       if (state.currentPage > 1) {
         state.currentPage--;
@@ -710,7 +787,6 @@
       } catch (_) {}
     });
 
-    // ምዝገባ እና ክፍያ
     document.getElementById("registerBtn").addEventListener("click", async () => {
       const phone = document.getElementById("phoneInput").value.trim();
       const pin = document.getElementById("pinCodeInput").value.trim();
@@ -769,7 +845,6 @@
       }
     });
 
-    // ትሮች፣ ሕግ፣ ቋንቋ እና Test Sync
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -785,7 +860,9 @@
     });
 
     document.getElementById("rulesBtn").addEventListener("click", () => {
-      document.getElementById("gameMsg").textContent = "የጨዋታ ሕግ፡ ካርቴላ (1–5000) ይምረጡ፣ የተመረጠውን ሞድ ይከታተሉ፣ እና ሲሟላ BINGO! ይበሉ።";
+      const msg = document.getElementById("gameMsg");
+      msg.classList.remove("err");
+      msg.textContent = "የጨዋታ ሕግ፡ ካርቴላ (1–5000) ይምረጡ፣ የተመረጠውን ሞድ ይከታተሉ፣ እና ሲሟላ BINGO! ይበሉ።";
     });
 
     document.getElementById("testSyncBtn").addEventListener("click", async () => {
@@ -810,7 +887,6 @@
       }
     });
 
-    // የባለቤት መግቢያ (`SHIRE2026`) እና ቅንብር (`⚙️`)
     const authModal = document.getElementById("authModal");
     const ownerModal = document.getElementById("ownerModal");
 
