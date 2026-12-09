@@ -1515,4 +1515,187 @@
 
     document.getElementById("rulesBtn").addEventListener("click", () => {
       const msg = document.getElementById("gameMsg");
-      msg.classList.remove("err
+      msg.classList.remove("err");
+      msg.textContent = "የጨዋታ ሕግ፡ ካርቴላ (1–5000) ይምረጡ፣ ጨዋታ ሲዘጋ በራሱ ይጫወታል እና ሲሟላ ቢንጎ ይላል።";
+    });
+
+    document.getElementById("testSyncBtn").addEventListener("click", async () => {
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      const mainMsg = document.getElementById("mainMsg");
+      mainMsg.textContent = "ወደ Firebase እየተላከ ነው...";
+      try {
+        const res = await fetch(`${baseUrl}/shire_bingo/ping.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: "online",
+            stake: state.stake,
+            mode: state.gameMode,
+            updatedAt: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        mainMsg.textContent = "ተሳክቷል! ከ Firebase Realtime Database ጋር ተገናኝቷል።";
+      } catch (err) {
+        mainMsg.textContent = `ግንኙነት አልተሳካም፡ ${err.message}`;
+      }
+    });
+
+    const authModal = document.getElementById("authModal");
+    const ownerModal = document.getElementById("ownerModal");
+
+    async function loadAdminQueue() {
+      const box = document.getElementById("adminQueueBox");
+      box.innerHTML = `<div class="hist-item">እየተጫነ ነው...</div>`;
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      try {
+        const [depRes, wdRes] = await Promise.all([
+          fetch(`${baseUrl}/shire_bingo/deposits.json`),
+          fetch(`${baseUrl}/shire_bingo/withdrawals.json`)
+        ]);
+        const deps = depRes.ok ? (await depRes.json()) || {} : {};
+        const wds = wdRes.ok ? (await wdRes.json()) || {} : {};
+        const items = [];
+
+        Object.entries(deps).forEach(([key, val]) => {
+          if (val && val.status === "pending") items.push({ kind: "deposit", key, ...val });
+        });
+        Object.entries(wds).forEach(([key, val]) => {
+          if (val && val.status === "pending") items.push({ kind: "withdraw", key, ...val });
+        });
+
+        if (!items.length) {
+          box.innerHTML = `<div class="hist-item" style="color:var(--muted);">በመጠባበቅ ላይ ያለ ጥያቄ የለም።</div>`;
+          return;
+        }
+
+        box.innerHTML = "";
+        items.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "hist-item";
+          div.innerHTML = `
+            <div><strong>${item.kind.toUpperCase()}</strong> • ${item.amount} ETB • ${item.method || ""}</div>
+            <div style="color:var(--muted);">ተጫዋች፡ ${item.phone || item.playerId} • ${item.txRef || item.destination || ""}</div>
+            <div class="row" style="margin-top:6px;">
+              <button type="button" class="btn btn-sm btn-green approve-btn">አጽድቅ</button>
+              <button type="button" class="btn btn-sm btn-red reject-btn">ሰርዝ</button>
+            </div>
+          `;
+          div.querySelector(".approve-btn").addEventListener("click", () => decideQueueItem(item, "approved"));
+          div.querySelector(".reject-btn").addEventListener("click", () => decideQueueItem(item, "rejected"));
+          box.appendChild(div);
+        });
+      } catch (err) {
+        box.innerHTML = `<div class="hist-item err">መጫን አልተሳካም፡ ${err.message}</div>`;
+      }
+    }
+
+    async function decideQueueItem(item, decision) {
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      const path = item.kind === "deposit" ? "deposits" : "withdrawals";
+      try {
+        await fetch(`${baseUrl}/shire_bingo/${path}/${item.key}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: decision, decidedAt: new Date().toISOString() })
+        });
+        if (item.kind === "deposit" && decision === "approved" && item.playerId === playerId) {
+          state.balance += Number(item.amount || 0);
+          saveLocalState();
+          renderAll();
+        }
+        pushTxHistory({
+          type: `Admin ${item.kind}`,
+          amount: Number(item.amount || 0).toFixed(2),
+          status: decision,
+          detail: item.txRef || item.destination || ""
+        });
+        loadAdminQueue();
+      } catch (_) {}
+    }
+
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      document.getElementById("authMsg").textContent = "";
+      document.getElementById("ownerCodeInput").value = "";
+      authModal.classList.add("open");
+      setTimeout(() => document.getElementById("ownerCodeInput").focus(), 50);
+    });
+
+    document.getElementById("cancelAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
+
+    document.getElementById("confirmAuthBtn").addEventListener("click", () => {
+      const entered = document.getElementById("ownerCodeInput").value.trim();
+      if (entered === OWNER_CODE) {
+        authModal.classList.remove("open");
+        document.getElementById("dbUrlInput").value = state.dbUrl;
+        document.getElementById("stakeInput").value = state.stake;
+        document.getElementById("gameModeSelect").value = state.gameMode;
+        document.getElementById("bonusStepInput").value = state.bonusStep;
+        document.getElementById("gameOpenSelect").value = state.gameStatus === "closed" ? "open" : state.gameStatus;
+        document.getElementById("ownerBalanceInput").value = state.balance;
+        document.getElementById("ownerMainWalletInput").value = state.mainWallet;
+        document.getElementById("ownerMsg").textContent = "";
+        ownerModal.classList.add("open");
+        loadAdminQueue();
+      } else {
+        document.getElementById("authMsg").textContent = "የተሳሳተ የባለቤት ኮድ ነው!";
+      }
+    });
+
+    document.getElementById("refreshAdminQueueBtn").addEventListener("click", loadAdminQueue);
+    document.getElementById("closeOwnerBtn").addEventListener("click", () => ownerModal.classList.remove("open"));
+
+    function applyOwnerSettingsFromInputs() {
+      const cleanedUrl = normalizeDbUrl(document.getElementById("dbUrlInput").value);
+      if (!cleanedUrl.startsWith("https://") || !cleanedUrl.includes("firebaseio.com")) {
+        document.getElementById("ownerMsg").textContent = "ትክክለኛ የ Firebase Database URL ያስገቡ።";
+        return false;
+      }
+      state.dbUrl = cleanedUrl;
+      state.stake = Math.max(1, Number(document.getElementById("stakeInput").value || 10));
+      state.gameMode = document.getElementById("gameModeSelect").value;
+      state.bonusStep = Math.max(0, Number(document.getElementById("bonusStepInput").value || 0));
+      state.gameStatus = document.getElementById("gameOpenSelect").value;
+      state.balance = Math.max(0, Number(document.getElementById("ownerBalanceInput").value || 0));
+      state.mainWallet = Math.max(0, Number(document.getElementById("ownerMainWalletInput").value || 0));
+      saveLocalState();
+      renderAll();
+      return true;
+    }
+
+    document.getElementById("saveOwnerBtn").addEventListener("click", () => {
+      if (applyOwnerSettingsFromInputs()) {
+        document.getElementById("ownerMsg").textContent = "ቅንብሩ ተቀምጧል!";
+        setTimeout(() => ownerModal.classList.remove("open"), 600);
+      }
+    });
+
+    document.getElementById("publishConfigBtn").addEventListener("click", async () => {
+      if (!applyOwnerSettingsFromInputs()) return;
+      const baseUrl = normalizeDbUrl(state.dbUrl);
+      const oMsg = document.getElementById("ownerMsg");
+      oMsg.textContent = "ወደ Firebase እየተላከ ነው...";
+      try {
+        const res = await fetch(`${baseUrl}/shire_bingo/config.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            stake: state.stake,
+            gameMode: state.gameMode,
+            bonusStep: state.bonusStep,
+            gameStatus: state.gameStatus,
+            updatedAt: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        oMsg.textContent = "የጨዋታ ቅንብር ወደ Firebase ተልኳል!";
+      } catch (err) {
+        oMsg.textContent = `መላክ አልተሳካም፡ ${err.message}`;
+      }
+    });
+
+    renderAll();
+    syncFromFirebase();
+  </script>
+</body>
+</html>
