@@ -59,12 +59,12 @@
       background: #172554; color: #93c5fd; border: 1px solid #1d4ed8;
     }
     .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
       margin-top: 10px;
     }
     .tab-btn {
-      padding: 9px 6px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-weight: 700; font-size: 12px;
+      padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 700; font-size: 11px;
       cursor: pointer; text-align: center;
     }
     .tab-btn.active {
@@ -128,27 +128,27 @@
       background: radial-gradient(circle at 30% 30%, #fde68a, var(--accent));
       border: 3px solid #fff; flex-shrink: 0;
     }
-    /* 1-75 ሰሌዳ ከላይ፣ የደንበኛ ካርቴላ ክፍል ከታች (Stack Top-to-Bottom) */
-    .top-master-pane {
+    /* 1-75 ሰሌዳ ነፃ እና ግልጽ ቦታ ከላይ */
+    .free-master-pane {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      margin-top: 10px;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 12px;
     }
     .master-grid-hdr {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; text-align: center;
-      font-weight: 900; font-size: 10px; color: var(--accent); margin-bottom: 3px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center;
+      font-weight: 900; font-size: 10px; color: var(--accent); margin-bottom: 4px;
     }
     .master-grid {
-      display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px;
+      display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px;
     }
     @media (max-width: 600px) {
       .master-grid { grid-template-columns: repeat(10, 1fr); }
     }
     .master-num {
-      padding: 4px 1px; border-radius: 4px; text-align: center;
-      font-size: 9px; font-weight: 800; background: var(--bg);
+      padding: 5px 2px; border-radius: 5px; text-align: center;
+      font-size: 9.5px; font-weight: 800; background: var(--bg);
       border: 1px solid #273549; color: var(--muted); line-height: 1.1;
     }
     .master-num.hit {
@@ -157,29 +157,27 @@
     .master-num.last-hit {
       outline: 2px solid var(--accent);
     }
-    .bottom-cards-pane {
+    /* የመረጠውን ካርቴላ በ 3 መስመር በነፃነት ማሳየት */
+    .free-cards-pane {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      margin-top: 10px;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 12px;
     }
-    .cards-side-grid {
+    .cards-three-rows {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 6px;
+      gap: 8px;
+      margin-top: 8px;
     }
-    .cards-side-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-    .cards-side-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    .cards-side-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-    @media (max-width: 520px) {
-      .cards-side-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 480px) {
+      .cards-three-rows { grid-template-columns: repeat(3, 1fr); gap: 5px; }
     }
     .mini-card-box {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 6px;
     }
     .mini-card-box.active-card {
@@ -221,7 +219,7 @@
     .cell {
       padding: 6px 1px; text-align: center; border-radius: 5px;
       background: var(--card-2); border: 1px solid #2a3950;
-      color: var(--text); font-weight: 800; font-size: 10px; cursor: pointer;
+      color: var(--text); font-weight: 800; font-size: 9.5px; cursor: pointer;
     }
     .cell.called-hit {
       border-color: var(--green);
@@ -245,7 +243,7 @@
     .color-dot {
       width: 22px; height: 22px; border-radius: 999px; border: 2px solid #fff; cursor: pointer;
     }
-    .history-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .history-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
     .hist-item {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 8px 10px; font-size: 12px;
@@ -295,12 +293,12 @@
     .msg.err { color: #f87171; }
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      background: var(--card); border-top: 1px solid var(--border); padding: 6px 8px; z-index: 500;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: var(--card); border-top: 1px solid var(--border); padding: 6px 4px; z-index: 500;
     }
     .nav-item {
       background: transparent; border: none; color: var(--muted);
-      font-size: 11px; font-weight: 800; padding: 6px 4px; border-radius: 8px; cursor: pointer;
+      font-size: 10.5px; font-weight: 800; padding: 6px 2px; border-radius: 8px; cursor: pointer;
     }
     .nav-item.active { background: var(--card-2); color: var(--accent); }
     .modal-backdrop {
@@ -343,10 +341,11 @@
     </div>
   </div>
 
-  <!-- ዋና 4 ትሮች -->
+  <!-- ዋና 5 ትሮች -->
   <div class="tabs">
     <button class="tab-btn active" data-tab="playTab" type="button">ጨዋታ & ጥሪ</button>
     <button class="tab-btn" data-tab="cartelaTab" type="button">ካርቴላ (1–5000)</button>
+    <button class="tab-btn" data-tab="historyTab" type="button">የጨዋታ ታሪክ</button>
     <button class="tab-btn" data-tab="accountTab" type="button">መለያ & ክፍያ</button>
     <button class="tab-btn" data-tab="syncTab" type="button">ዳታቤዝ</button>
   </div>
@@ -374,7 +373,7 @@
       </div>
 
       <div class="wait-banner" id="waitCountdownBanner">
-        <span id="waitCountdownText">ካርቴላ ሲመዘገብ የ 2 ደቂቃ (120s) ጥበቃ ቆጠራ ይጀምራል • አውቶ ቢንጎ፡ ንቁ</span>
+        <span id="waitCountdownText">ካርቴላ ሲመዘገብ የ 2 ደቂቃ (120s) ጥበቃ ቆጠራ ይጀምራል • አውቶማቲክ ቢንጎ፡ ንቁ</span>
         <button id="startNowBtn" class="btn btn-sm btn-warn" type="button">አሁን ጀምር</button>
       </div>
 
@@ -382,7 +381,7 @@
 
       <div class="caller-box">
         <div>
-          <div style="font-size:12px;color:var(--muted);">የአሁን ጥሪ (ረጋ ብሎ ይጠራል)</div>
+          <div style="font-size:12px;color:var(--muted);">የአሁን ጥሪ (በደቂቃ ቆጠራ ረጋ ብሎ ይጠራል)</div>
           <div style="font-size:14px;font-weight:800;margin-top:2px;" id="calledWordLabel">ቁጥር አልተጠራም</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="gameStatusLabel">ሁኔታ፡ ዝግጁ</div>
         </div>
@@ -396,29 +395,21 @@
         <button id="resetRoundBtn" class="btn btn-red" type="button">አዲስ ዙር</button>
       </div>
 
-      <!-- 1-75 ሰሌዳ ከላይ -->
-      <div class="top-master-pane">
-        <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:4px;">1–75 ሰሌዳ (ከላይ)</div>
+      <!-- 1-75 ሰሌዳ ነፃ ቦታ ከላይ -->
+      <div class="free-master-pane">
+        <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">1–75 ሰሌዳ (ነፃ ቦታ)</div>
         <div class="master-grid-hdr">
           <div>B (1–15)</div><div>I (16–30)</div><div>N (31–45)</div><div>G (46–60)</div><div>O (61–75)</div>
         </div>
         <div class="master-grid" id="masterBoard"></div>
       </div>
 
-      <!-- የደንበኛ ካርቴላ ክፍል ከታች -->
-      <div class="bottom-cards-pane">
+      <!-- የመረጠውን ካርቴላ በ 3 መስመር በነፃነት ማሳየት -->
+      <div class="free-cards-pane">
         <div class="row" style="margin-top:0;">
-          <strong style="font-size:11px;color:var(--muted);">የተመዘገቡ የደንበኛ ካርቴላዎች (ከታች • አውቶ ቢንጎ)</strong>
+          <strong style="font-size:11px;color:var(--muted);">የመረጠው ካርቴላ (በ 3 መስመር • አውቶማቲክ ቢንጎ ድል)</strong>
           <div class="color-row">
-            <button type="button" class="btn btn-sm col-layout-btn" data-cols="2">2 ረድፍ</button>
-            <button type="button" class="btn btn-sm btn-blue col-layout-btn" data-cols="3">3 ረድፍ</button>
-            <button type="button" class="btn btn-sm col-layout-btn" data-cols="4">4 ረድፍ</button>
-          </div>
-        </div>
-
-        <div class="row" style="margin-top:6px;">
-          <span style="font-size:11px;color:var(--muted);">ቀለም፦</span>
-          <div class="color-row">
+            <span style="font-size:11px;color:var(--muted);">ቀለም፦</span>
             <button type="button" class="color-dot" data-color="#f59e0b" style="background:#f59e0b;"></button>
             <button type="button" class="color-dot" data-color="#10b981" style="background:#10b981;"></button>
             <button type="button" class="color-dot" data-color="#3b82f6" style="background:#3b82f6;"></button>
@@ -427,15 +418,10 @@
           </div>
         </div>
 
-        <div class="cards-side-grid cols-3" id="cardsSideGrid"></div>
+        <div class="cards-three-rows" id="cardsThreeRowsGrid"></div>
       </div>
 
       <div class="msg" id="gameMsg"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">የጨዋታ ታሪክ (Game History)</div>
-      <div class="history-list" id="gameHistoryList"></div>
     </div>
   </div>
 
@@ -469,7 +455,15 @@
     </div>
   </div>
 
-  <!-- 3) የተጫዋች ምዝገባ፣ ሂሳብ እና ክፍያ ትር -->
+  <!-- 3) የጨዋታ ታሪክ (ለብቻ የተደረገ ትር) -->
+  <div id="historyTab" class="panel">
+    <div class="card">
+      <div class="card-title">የጨዋታ ታሪክ (Game History)</div>
+      <div class="history-list" id="gameHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- 4) የተጫዋች ምዝገባ፣ ሂሳብ እና ክፍያ ትር -->
   <div id="accountTab" class="panel">
     <div class="card">
       <div class="card-title">የኪስ ቦርሳ (Wallet) እና የተጫዋች ምዝገባ</div>
@@ -554,7 +548,7 @@
     </div>
   </div>
 
-  <!-- 4) የዳታቤዝ ግንኙነት ትር -->
+  <!-- 5) የዳታቤዝ ግንኙነት ትር -->
   <div id="syncTab" class="panel">
     <div class="card">
       <div class="card-title">የቀጥታ ዳታቤዝ ሁኔታ</div>
@@ -599,6 +593,7 @@
   <div class="bottom-nav">
     <button class="nav-item active" data-tab="playTab" type="button">🎮 ጨዋታ</button>
     <button class="nav-item" data-tab="cartelaTab" type="button">🎟️ ካርቴላ</button>
+    <button class="nav-item" data-tab="historyTab" type="button">📜 ታሪክ</button>
     <button class="nav-item" data-tab="accountTab" type="button">💰 ሂሳብ</button>
     <button class="nav-item" data-tab="syncTab" type="button">🔄 ዳታቤዝ</button>
   </div>
@@ -635,11 +630,6 @@
           <label for="gameModeSelect">የጨዋታ ሞድ</label>
           <select id="gameModeSelect">
             <option value="1-Line">1-Line (አንድ መስመር ዝግ)</option>
-            <option value="2-Line">2-Line</option>
-            <option value="3-Line">3-Line</option>
-            <option value="4-Line">4-Line</option>
-            <option value="Full House">Full House</option>
-            <option value="Custom Order">Custom Order</option>
           </select>
         </div>
       </div>
@@ -696,7 +686,7 @@
     const DEFAULT_DB_URL = "https://shire-bingo-default-rtdb.firebaseio.com";
     const MAX_CARTELA = 5000;
     const PER_PAGE = 25;
-    const CALM_CALL_DELAY_MS = 1800;
+    const MINUTE_PACE_DELAY_MS = 2200; // በደቂቃ ቆጠራ መሰረት ረጋ ብሎ የሚጠራበት ጊዜ
     const PRE_GAME_WAIT_SECONDS = 120; // 2 ደቂቃ
     const WIN_RETURN_SECONDS = 30; // 30 ሰከንድ
 
@@ -713,7 +703,6 @@
       bonusStep: Number(localStorage.getItem("SHIRE_BINGO_BONUS_STEP") || 3),
       gameStatus: localStorage.getItem("SHIRE_BINGO_GAME_STATUS") || "open",
       soundEnabled: localStorage.getItem("SHIRE_BINGO_SOUND") !== "false",
-      cardCols: Number(localStorage.getItem("SHIRE_BINGO_CARD_COLS") || 3),
       markColor: localStorage.getItem("SHIRE_BINGO_MARK_COLOR") || "#f59e0b",
       lang: localStorage.getItem("SHIRE_BINGO_LANG") || "am-ET",
       phone: localStorage.getItem("SHIRE_BINGO_PHONE") || "",
@@ -783,9 +772,8 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function getRegisteredPlayerCartelas() {
-      // የተመዘገቡ (የተቆለፉ) ካርቴላዎች ብቻ ይጫወታሉ
-      return Array.from(new Set(state.lockedCartelas));
+    function getCustomerSelectedOrLockedCartelas() {
+      return Array.from(new Set([...state.lockedCartelas, ...state.selectedCartelas]));
     }
 
     function getAllTakenCartelas() {
@@ -878,7 +866,6 @@
       localStorage.setItem("SHIRE_BINGO_BONUS_STEP", String(state.bonusStep));
       localStorage.setItem("SHIRE_BINGO_GAME_STATUS", state.gameStatus);
       localStorage.setItem("SHIRE_BINGO_SOUND", String(state.soundEnabled));
-      localStorage.setItem("SHIRE_BINGO_CARD_COLS", String(state.cardCols));
       localStorage.setItem("SHIRE_BINGO_MARK_COLOR", state.markColor);
       localStorage.setItem("SHIRE_BINGO_LANG", state.lang);
       localStorage.setItem("SHIRE_BINGO_PHONE", state.phone);
@@ -896,15 +883,16 @@
       if (preWaitRemaining > 0) {
         const mins = Math.floor(preWaitRemaining / 60);
         const secs = preWaitRemaining % 60;
-        el.textContent = `ካርቴላ ተመዝግቧል! ጨዋታ በ ${mins}:${String(secs).padStart(2, "0")} ይጀምራል • አውቶ ቢንጎ፡ ንቁ`;
+        el.textContent = `የደቂቃ ቆጠራ፡ ${mins}:${String(secs).padStart(2, "0")} ቀርቷል • አውቶማቲክ ቢንጎ ድል፡ ንቁ`;
       } else if (state.lockedCartelas.length > 0) {
-        el.textContent = `የተመዘገቡ ካርቴላዎች፡ ${state.lockedCartelas.map(n => "#" + n).join(", ")} • አውቶ ቢንጎ፡ ንቁ`;
+        el.textContent = `የተመዘገቡ ካርቴላዎች፡ ${state.lockedCartelas.map(n => "#" + n).join(", ")} • በደቂቃ ቆጠራ ይጫወታል`;
       } else {
-        el.textContent = `ካርቴላ ሲመዘገብ የ 2 ደቂቃ (120s) ጥበቃ ቆጠራ ይጀምራል • አውቶ ቢንጎ፡ ንቁ`;
+        el.textContent = `ካርቴላ ሲመዘገብ የ 2 ደቂቃ (120s) ቆጠራ ይጀምራል • አውቶማቲክ ቢንጎ ድል፡ ንቁ`;
       }
     }
 
-    function startTwoMinuteWaitCountdown() {
+    // በደቂቃው መሰረት የሚሰራ የ 2 ደቂቃ (120s) ቆጠራ
+    function startMinuteBasedWaitCountdown() {
       if (preWaitTimer) clearInterval(preWaitTimer);
       preWaitRemaining = PRE_GAME_WAIT_SECONDS;
       renderWaitBanner();
@@ -944,15 +932,6 @@
       }
     }
 
-    function renderColumnButtons() {
-      document.querySelectorAll(".col-layout-btn").forEach(b => {
-        const c = Number(b.dataset.cols);
-        b.className = c === state.cardCols ? "btn btn-sm btn-blue col-layout-btn" : "btn btn-sm col-layout-btn";
-      });
-      const grid = document.getElementById("cardsSideGrid");
-      grid.className = `cards-side-grid cols-${state.cardCols}`;
-    }
-
     function renderAll() {
       state.gameMode = "1-Line";
       document.documentElement.style.setProperty("--mark-color", state.markColor);
@@ -985,11 +964,10 @@
       }
 
       renderSoundButton();
-      renderColumnButtons();
       renderWaitBanner();
       renderCaller();
       renderMasterBoard();
-      renderCardsSideBySide();
+      renderCardsInThreeRows();
       renderCartelaPage();
       renderHistories();
     }
@@ -1031,27 +1009,28 @@
       }
     }
 
-    function renderCardsSideBySide() {
-      const container = document.getElementById("cardsSideGrid");
-      container.className = `cards-side-grid cols-${state.cardCols}`;
-      const list = getRegisteredPlayerCartelas();
+    // የመረጠውን ካርቴላ በ 3 መስመር (3 columns) በነፃነት ማሳየት
+    function renderCardsInThreeRows() {
+      const container = document.getElementById("cardsThreeRowsGrid");
+      const list = getCustomerSelectedOrLockedCartelas();
       container.innerHTML = "";
 
       if (!list.length) {
-        container.innerHTML = `<div class="hist-item" style="grid-column:1/-1;color:var(--muted);">የተመዘገበ ካርቴላ የለም። እባክዎ ከ «ካርቴላ (1–5000)» ትር ይምረጡና ያጽድቁ (Lock)።</div>`;
+        container.innerHTML = `<div class="hist-item" style="grid-column:1/-1;color:var(--muted);">ካርቴላ አልተመረጠም። ከ «ካርቴላ (1–5000)» ይምረጡ።</div>`;
         return;
       }
 
       list.forEach(cardNum => {
         const box = document.createElement("div");
         box.className = cardNum === state.activeCartela ? "mini-card-box active-card" : "mini-card-box";
+        const isLocked = state.lockedCartelas.includes(cardNum);
         const isClaimed = state.claimedCartelas.includes(cardNum);
 
         const hdr = document.createElement("div");
         hdr.className = "mini-card-hdr";
         hdr.innerHTML = `
-          <span>#${cardNum} 🔒</span>
-          <span style="color:var(--green);font-size:9px;">${isClaimed ? "ቢንጎ ሆኗል" : "አውቶ ቢንጎ"}</span>
+          <span>#${cardNum}${isLocked ? " 🔒" : ""}</span>
+          <span style="color:var(--green);font-size:9px;">${isClaimed ? "ድል!" : "3 መስመር"}</span>
         `;
         box.appendChild(hdr);
 
@@ -1094,8 +1073,8 @@
       });
     }
 
-    function autoMarkRegisteredCardsForNumber(num) {
-      const list = getRegisteredPlayerCartelas();
+    function autoMarkCustomerCardsForNumber(num) {
+      const list = getCustomerSelectedOrLockedCartelas();
       list.forEach(cardNum => {
         const matrix = generateCardMatrix(cardNum);
         const marks = state.markedCells[cardNum] || ["2-2"];
@@ -1110,7 +1089,6 @@
       });
     }
 
-    // ቢንጎ ሲዘጋ የዘጋውን ካርድ ሙሉ አሟልቶ 30 ሰከንድ ቆጥሮ ወደ ካርቴላ ምርጫ ይመልሳል
     function openWinnerShowcaseAndReturn30s(cardNum, prizeAmount) {
       const modal = document.getElementById("winShowcaseModal");
       document.getElementById("winShowcasePhone").textContent = maskPhone(state.phone);
@@ -1159,11 +1137,12 @@
       }, 1000);
     }
 
-    async function checkAutoBingoForRegisteredCards() {
+    // አውቶማቲክ ቢንጎ እንደ ድል (Auto Bingo Win) ማረጋገጥ
+    async function checkAutomaticBingoWin() {
       const msg = document.getElementById("gameMsg");
-      const registeredCards = getRegisteredPlayerCartelas();
+      const cardsToCheck = getCustomerSelectedOrLockedCartelas();
 
-      for (const cardNum of registeredCards) {
+      for (const cardNum of cardsToCheck) {
         if (state.claimedCartelas.includes(cardNum)) continue;
 
         const matrix = generateCardMatrix(cardNum);
@@ -1190,10 +1169,10 @@
           speakNumber(state.currentNumber || 0, true);
 
           msg.classList.remove("err");
-          msg.textContent = `አውቶ ቢንጎ! የተመዘገበ ካርቴላ #${cardNum} (1-Line) ዘግቷል! +${prizeAmount.toFixed(2)} ETB ወደ MAIN WALLET ገብቷል።`;
+          msg.textContent = `አውቶማቲክ ቢንጎ ድል! ካርቴላ #${cardNum} (1-Line) ዘግቷል! +${prizeAmount.toFixed(2)} ETB ወደ MAIN WALLET ገብቷል።`;
 
           pushGameHistory({
-            title: `🎉 AUTO BINGO (+${prizeAmount.toFixed(2)} ETB)`,
+            title: `🏆 አውቶማቲክ ቢንጎ ድል (+${prizeAmount.toFixed(2)} ETB)`,
             cartela: cardNum,
             mode: "1-Line",
             detail: `${result.completedLines} መስመር ተዘግቷል`
@@ -1225,13 +1204,17 @@
     }
 
     async function runAutoCloseAndPlay() {
-      const registeredCards = getRegisteredPlayerCartelas();
+      const cardsToPlay = getCustomerSelectedOrLockedCartelas();
       const msg = document.getElementById("gameMsg");
 
-      if (!registeredCards.length) {
+      if (!cardsToPlay.length) {
         msg.classList.add("err");
-        msg.textContent = "ለመጫወት መጀመሪያ ካርቴላ ይምረጡ እና ያጽድቁ (Lock)።";
+        msg.textContent = "ለመጫወት መጀመሪያ ካርቴላ ይምረጡ።";
         return;
+      }
+
+      if (!state.lockedCartelas.length) {
+        state.lockedCartelas = [...cardsToPlay];
       }
 
       if (preWaitTimer) {
@@ -1246,15 +1229,15 @@
       playTuTuSound(false);
 
       msg.classList.remove("err");
-      msg.textContent = `ጨዋታው በተመዘገቡ ${registeredCards.length} ካርቴላዎች ብቻ ረጋ ብሎ እየተጫወተ ነው...`;
+      msg.textContent = `ጨዋታው በደቂቃ ቆጠራ ረጋ ብሎ እየተጫወተ ነው (${cardsToPlay.length} ካርቴላ)...`;
 
       let foundWinner = false;
       for (let step = 0; step < 75 && !foundWinner; step++) {
         if (state.calledNumbers.length >= 75 || state.gameStatus !== "closed") break;
         await callNextNumber();
-        foundWinner = await checkAutoBingoForRegisteredCards();
+        foundWinner = await checkAutomaticBingoWin();
         if (!foundWinner) {
-          await new Promise(r => setTimeout(r, CALM_CALL_DELAY_MS));
+          await new Promise(r => setTimeout(r, MINUTE_PACE_DELAY_MS));
         }
       }
     }
@@ -1292,6 +1275,7 @@
       state.gameStatus = "open";
       if (!keepLockedCards) {
         state.lockedCartelas = [];
+        state.selectedCartelas = [];
         state.sharedLockedCartelas = [];
       }
       saveLocalState();
@@ -1385,8 +1369,8 @@
               state.calledNumbers = live.calledNumbers.map(Number);
               state.currentNumber = live.currentNumber !== undefined && live.currentNumber !== null ? Number(live.currentNumber) : null;
               if (state.currentNumber !== null) {
-                autoMarkRegisteredCardsForNumber(state.currentNumber);
-                await checkAutoBingoForRegisteredCards();
+                autoMarkCustomerCardsForNumber(state.currentNumber);
+                await checkAutomaticBingoWin();
               }
             }
           }
@@ -1434,7 +1418,7 @@
       state.currentNumber = nextNum;
       state.calledNumbers.unshift(nextNum);
 
-      autoMarkRegisteredCardsForNumber(nextNum);
+      autoMarkCustomerCardsForNumber(nextNum);
       saveLocalState();
       renderAll();
       speakNumber(nextNum, false);
@@ -1454,18 +1438,10 @@
         });
       } catch (_) {}
 
-      await checkAutoBingoForRegisteredCards();
+      await checkAutomaticBingoWin();
     }
 
     document.getElementById("startNowBtn").addEventListener("click", runAutoCloseAndPlay);
-
-    document.querySelectorAll(".col-layout-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.cardCols = Number(btn.dataset.cols);
-        saveLocalState();
-        renderAll();
-      });
-    });
 
     document.getElementById("soundToggleBtn").addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
@@ -1560,12 +1536,11 @@
       state.lockedCartelas = Array.from(new Set([...state.lockedCartelas, ...state.selectedCartelas]));
       state.activeCartela = state.selectedCartelas[0];
       const lockedNow = [...state.selectedCartelas];
-      state.selectedCartelas = [];
       saveLocalState();
       renderAll();
-      startTwoMinuteWaitCountdown();
+      startMinuteBasedWaitCountdown();
       switchTab("playTab");
-      cMsg.textContent = `${lockedNow.length} ካርቴላዎች ተመዝግበዋል (+${bonus} ቦነስ)። 2 ደቂቃ ጠብቆ ይጀምራል።`;
+      cMsg.textContent = `${lockedNow.length} ካርቴላዎች ተመዝግበዋል (+${bonus} ቦነስ)። የ 2 ደቂቃ ቆጠራ ተጀምሯል።`;
 
       pushTxHistory({
         type: "ካርቴላ ምዝገባ (Stake)",
@@ -1718,7 +1693,7 @@
     document.getElementById("rulesBtn").addEventListener("click", () => {
       const msg = document.getElementById("gameMsg");
       msg.classList.remove("err");
-      msg.textContent = "የጨዋታ ሕግ፡ 1 መስመር ዝግ ብቻ፣ ካርቴላ ሲመዘገብ 2 ደቂቃ ጠብቆ በተመዘገበው ካርቴላ አውቶ ቢንጎ ይላል፣ ሲዘጋም 30 ሰከንድ ቆጥሮ ወደ ካርቴላ ምርጫ ይመለሳል።";
+      msg.textContent = "የጨዋታ ሕግ፡ 1 መስመር ዝግ ብቻ፣ በደቂቃ ቆጠራ ረጋ ብሎ ይጠራል፣ እና አውቶማቲክ ቢንጎ ድል ይሰጣል።";
     });
 
     document.getElementById("testSyncBtn").addEventListener("click", async () => {
